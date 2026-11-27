@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263238">
+<title>EBS Essencial | Gestão de agenda</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="EBS Beauty">
+
+</head>
+<body>
+
+<div id="loadingScreen" class="loading-screen">
+  <div class="loader"></div>
+  <p>A preparar o EBS Essencial…</p>
+</div>
+
+<section id="loginScreen" class="login-screen" hidden>
+  <div class="login-card">
+    <div class="brand-mark">EBS</div>
+    <p class="eyebrow">GESTÃO SIMPLES, NEGÓCIOS ORGANIZADOS</p>
+    <h1>Bem-vinda ao EBS Essencial</h1>
+    <p class="muted">Entre na conta do seu espaço para gerir a agenda.</p>
+
+    <form id="loginForm">
+      <label for="loginEmail">E-mail</label>
+      <input id="loginEmail" type="email" autocomplete="username" required>
+
+      <label for="loginPassword">Palavra-passe</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" required>
+
+      <button class="button primary full" type="submit">Entrar</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="app-shell" hidden>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img
+  src="IMG_3352.jpeg"
+  alt="EBS Beauty Essencial"
+  class="brand-logo"
+>
+      <div>
+        <strong id="salonName">EBS Essencial</strong>
+        <small>GESTÃO DO ESPAÇO</small>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Menu principal">
+      <button type="button" class="nav-link active" data-page="agenda"><span>▦</span> Agenda</button>
+      <button type="button" class="nav-link" data-page="clients"><span>♙</span> Clientes</button>
+      <button type="button" class="nav-link" data-page="services"><span>◇</span> Serviços</button>
+      <button type="button" class="nav-link" data-page="team"><span>♧</span> Profissionais</button>
+      <button type="button" class="nav-link" data-page="settings"><span>⚙</span> Definições</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="status-dot"></span>
+      <span>Ligação protegida</span>
+      <button id="logoutBtn" class="logout-button" type="button">Terminar sessão</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <button
+        type="button"
+        id="mobileMenuBtn"
+        class="icon-button mobile-only"
+        aria-label="Abrir menu"
+        aria-expanded="false"
+      >☰</button>
+
+      <div><p class="eyebrow">EBS BEAUTY ESSENCIAL</p>
+           <h1 id="pageTitle">Agenda</h1>
+      </div>
+
+      <div class="topbar-right">
+        <span id="todayLabel" class="today-label"></span>
+        <div class="avatar" id="userAvatar">E</div>
+      </div>
+    </header>
+
+    <!-- AGENDA -->
+    <section id="page-agenda" class="page active">
+
+      <div class="section-heading">
+        <div>
+          <h2>Compromissos</h2>
+<p>Consulte e organize os atendimentos da sua equipa.</p>
+        </div>
+        <button id="newAppointmentBtn" class="button primary" type="button">＋ Novo agendamento</button>
+      </div>
+
+      <div class="calendar-panel">
+
+        <div class="calendar-toolbar">
+         <div class="date-navigation">
+
+  <div class="date-navigation-buttons">
+    <button id="prevDateBtn" class="icon-button" type="button" aria-label="Período anterior">‹</button>
+    <button id="todayBtn" class="button secondary" type="button">Hoje</button>
+    <button id="nextDateBtn" class="icon-button" type="button" aria-label="Período seguinte">›</button>
+  </div>
+
+  <h2 id="currentDateLabel" class="current-date-label"></h2>
+
+</div>
+
+          <div class="view-switch" role="group" aria-label="Vista da agenda">
+            <button type="button" class="view-button active" data-view="day">Dia</button>
+            <button type="button" class="view-button" data-view="week">Semana</button>
+            <button type="button" class="view-button" data-view="month">Mês</button>
+          </div>
+        </div>
+
+        <div class="calendar-filters">
+          <label>
+            Data
+            <input id="agendaDate" type="date">
+          </label>
+
+          <label>
+            Profissional
+            <select id="professionalFilter">
+              <option value="all">Todos</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="calendarCanvas" class="calendar-canvas"></div>
+
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="page-clients" class="page">
+
+      <div class="section-heading">
+        <div>
+          <h2>Clientes</h2>
+          <p>Contactos e histórico de clientes.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form id="clientForm" class="form-row">
+          <input id="clientName" placeholder="Nome do cliente" required>
+          <input id="clientPhone" type="tel" placeholder="Telefone / WhatsApp">
+          <input id="clientEmail" type="email" placeholder="E-mail (opcional)">
+          <button class="button primary" type="submit">Adicionar cliente</button>
+        </form>
+
+        <div id="clientsList" class="data-list"></div>
+      </div>
+    </section>
+
+    <!-- SERVIÇOS -->
+    <section id="page-services" class="page">
+
+      <div class="section-heading">
+        <div>
+          <h2>Serviços</h2>
+          <p>Configure duração e preço dos serviços.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form id="serviceForm" class="form-row">
+          <input id="serviceName" placeholder="Nome do serviço" required>
+          <input id="serviceDuration" type="number" min="5" step="5" placeholder="Duração (minutos)" required>
+          <input id="servicePrice" type="number" min="0" step="0.01" placeholder="Preço (€)" required>
+          <button class="button primary" type="submit">Adicionar serviço</button>
+        </form>
+
+        <div id="servicesList" class="data-list"></div>
+      </div>
+    </section>
+
+    <!-- PROFISSIONAIS -->
+    <section id="page-team" class="page">
+
+      <div class="section-heading">
+        <div>
+          <h2>Profissionais</h2>
+          <p>Equipa e horário de trabalho.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <form id="professionalForm" class="form-row">
+          <input id="professionalName" placeholder="Nome da profissional" required>
+          <input id="professionalStart" type="time" value="09:00" required>
+          <input id="professionalEnd" type="time" value="18:00" required>
+          <button class="button primary" type="submit">Adicionar profissional</button>
+        </form>
+
+        <div id="professionalsList" class="data-list"></div>
+      </div>
+    </section>
+
+    <!-- DEFINIÇÕES -->
+    <section id="page-settings" class="page">
+
+      <div class="section-heading">
+        <div>
+          <h2>Definições</h2>
+          <p>Personalize o espaço de trabalho.</p>
+        </div>
+      </div>
+
+      <div class="panel settings-panel">
+        <label>
+          Nome do espaço
+          <input id="settingSalonName" placeholder="Nome do salão / estúdio">
+        </label>
+
+        <label>
+          Intervalo entre horários
+          <select id="bufferMinutes">
+            <option value="0">Sem intervalo</option>
+            <option value="5">5 minutos</option>
+            <option value="10">10 minutos</option>
+            <option value="15">15 minutos</option>
+            <option value="20">20 minutos</option>
+          </select>
+        </label>
+
+        <button id="saveSettingsBtn" class="button primary" type="button">Guardar definições</button>
+        <p class="muted small">As definições serão guardadas quando a ligação ao espaço estiver configurada.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- JANELA DE AGENDAMENTO -->
+<dialog id="appointmentDialog" class="modal">
+
+  <form id="appointmentForm" method="dialog">
+
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">AGENDA</p>
+        <h2 id="appointmentDialogTitle">Novo agendamento</h2>
+      </div>
+
+      <button type="button" id="closeAppointmentDialog" class="icon-button" aria-label="Fechar">×</button>
+    </div>
+
+    <input id="appointmentId" type="hidden">
+
+    <div class="form-grid">
+
+      <label>
+        Cliente
+        <select id="appointmentClient" required></select>
+      </label>
+
+      <label>
+        Profissional
+        <select id="appointmentProfessional" required></select>
+      </label>
+
+      <label>
+        Serviço
+        <select id="appointmentService" required></select>
+      </label>
+
+      <label>
+        Data
+        <input id="appointmentDate" type="date" required>
+      </label>
+
+      <label>
+        Hora
+        <input id="appointmentTime" type="time" step="1800" required>
+      </label>
+
+      <label>
+        Duração (minutos)
+        <input id="appointmentDuration" type="number" min="5" step="5" required>
+      </label>
+
+      <label>
+        Estado
+        <select id="appointmentStatus">
+          <option>Agendado</option>
+          <option>Confirmado</option>
+          <option>Em atendimento</option>
+          <option>Concluído</option>
+          <option>Cancelado</option>
+          <option>Não compareceu</option>
+        </select>
+      </label>
+
+      <label>
+        Valor (€)
+        <input id="appointmentValue" type="number" min="0" step="0.01">
+      </label>
+
+    </div>
+
+
+<label>
+  Observações
+  <textarea id="appointmentNotes" rows="3" placeholder="Notas internas (opcional)"></textarea>
+</label>
+
+<!-- CONTROLO DE CONFIRMAÇÃO WHATSAPP -->
+<div class="whatsapp-control">
+
+  <h3>Confirmação pelo WhatsApp</h3>
+
+  <p id="whatsappStatus" class="whatsapp-status">
+    Ainda não foi enviada nenhuma mensagem.
+  </p>
+
+  <div class="whatsapp-actions">
+
+    <button
+      type="button"
+      id="whatsappAppointmentBtn"
+      class="button whatsapp-button">
+      Enviar / Reenviar WhatsApp
+    </button>
+
+    <button
+      type="button"
+      id="markWhatsAppSentBtn"
+      class="button secondary">
+      Registar envio
+    </button>
+
+    <button
+      type="button"
+      id="confirmClientBtn"
+      class="button primary">
+      Confirmar cliente
+    </button>
+
+  </div>
+</div>
+<div class="modal-actions">
+
+  <button
+    type="button"
+    id="deleteAppointmentBtn"
+    class="button danger hidden">
+    Excluir agendamento
+  </button>
+
+  <button type="button" id="cancelAppointment" class="button secondary">
+    Cancelar
+  </button>
+
+  <button type="submit" class="button primary">
+    Guardar agendamento
+  </button>
+</div>
+
+<p id="appointmentError" class="error" role="alert"></p>
+
+
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>

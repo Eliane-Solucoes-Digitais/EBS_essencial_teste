@@ -1,0 +1,2110 @@
+:root {
+  --primary: #102B40;
+  --primary-light: #1C405A;
+  --accent: #C49A4A;
+  --accent-light: #F0DFB8;
+  --background: #F1F4F7;
+  --surface: #FFFFFF;
+  --surface-soft: #F7F9FB;
+  --text: #243746;
+  --muted: #748391;
+  --line: #DCE3E9;
+  --success: #36866B;
+  --success-bg: #E8F4EF;
+  --warning: #B47B30;
+  --warning-bg: #FFF4DF;
+  --danger: #BD5555;
+  --danger-bg: #FBEAEA;
+  --info: #527C9F;
+  --info-bg: #E7F0F8;
+  --radius: 14px;
+  --shadow: 0 5px 20px rgba(16, 43, 64, .07);
+}
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--background);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: #fff;
+  color: var(--text);
+  outline: none;
+  transition: border .2s, box-shadow .2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(184, 155, 114, .13);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 85px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  color: #566168;
+  margin-bottom: 6px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Ecrã de carregamento */
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+.loader {
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--accent-light);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Login */
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(145deg, #eef0ef, #faf9f7);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 410px;
+  padding: 38px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 15px 50px rgba(30, 42, 48, .09);
+}
+
+.brand-mark {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+
+.login-card h1 {
+  font-size: 25px;
+  margin-bottom: 6px;
+}
+
+.login-card p {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.login-card form {
+  display: grid;
+  gap: 15px;
+}
+
+.login-card button {
+  margin-top: 5px;
+}
+
+.login-error {
+  color: var(--danger);
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+/* Estrutura principal */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  min-width: 245px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--primary);
+  color: #fff;
+  padding: 25px 16px;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 28px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  margin-bottom: 25px;
+}
+
+.sidebar-brand .brand-mark {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  background: var(--accent);
+  color: #fff;
+}
+
+.sidebar-brand strong {
+  display: block;
+  font-size: 15px;
+}
+
+.sidebar-brand small {
+  color: #bdc5c9;
+  font-size: 11px;
+}
+
+.sidebar-nav {
+  display: grid;
+  gap: 7px;
+}
+
+.sidebar-nav button,
+.nav-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #d8dfe2;
+  text-align: left;
+  transition: .2s;
+}
+
+.sidebar-nav button:hover,
+.nav-link:hover {
+  background: rgba(255,255,255,.09);
+  color: #fff;
+}
+
+.sidebar-nav button.active {
+  background: rgba(184,155,114,.2);
+  color: #fff;
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+}
+
+.mobile-menu-btn {
+  display: none;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.topbar h1 {
+  font-size: 25px;
+  font-weight: 750;
+}
+
+.topbar p {
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Páginas e cartões */
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.page-heading h2 {
+  font-size: 21px;
+}
+
+.page-heading p {
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.card,
+.panel,
+.calendar-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card {
+  padding: 20px;
+}
+
+.panel {
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.card h3,
+.panel h3 {
+  font-size: 15px;
+  margin-bottom: 15px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Botões */
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 650;
+  transition: .2s;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-light);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-accent:hover {
+  filter: brightness(.95);
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-soft);
+  border-color: #cbd1d5;
+}
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Formulários */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  min-width: 0;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.form-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Agenda */
+
+.calendar-panel {
+  overflow: hidden;
+}
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.date-navigation,
+.view-switch,
+.calendar-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-navigation strong {
+  min-width: 155px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.view-switch {
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--background);
+}
+
+.view-switch button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.view-switch button.active {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 1px 5px rgba(0,0,0,.08);
+  font-weight: 700;
+}
+
+.calendar-filters {
+  flex-wrap: wrap;
+}
+
+.calendar-filters select {
+  width: auto;
+  min-width: 150px;
+  padding: 8px 10px;
+}
+
+.calendar-canvas {
+  min-height: 300px;
+  overflow: auto;
+}
+
+/* Agenda diária */
+
+.day-grid {
+  min-width: 580px;
+}
+
+.day-grid-header {
+  display: grid;
+  grid-template-columns: 65px repeat(var(--professional-count, 1), minmax(170px, 1fr));
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #fafafa;
+  border-bottom: 1px solid var(--line);
+}
+
+.day-grid-header > div {
+  padding: 13px 10px;
+  text-align: center;
+  font-weight: 700;
+  border-left: 1px solid var(--line);
+}
+
+.day-grid-inner {
+  display: grid;
+  grid-template-columns: 65px repeat(var(--professional-count, 1), minmax(170px, 1fr));
+}
+
+.time-cell {
+  min-height: 65px;
+  padding: 8px 5px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  border-bottom: 1px solid var(--line);
+  background: #fafafa;
+}
+
+.slot-cell {
+  position: relative;
+  min-height: 65px;
+  padding: 3px;
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(to bottom, transparent 49%, #f0f1f2 50%, transparent 51%);
+}
+
+.appointment-block {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-left: 3px solid var(--info);
+  border-radius: 6px;
+  background: var(--info-bg);
+  color: var(--text);
+  text-align: left;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.appointment-block strong {
+  display: block;
+  font-size: 12px;
+}
+
+.appointment-block small {
+  display: block;
+  color: #56636c;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.appointment-block.status-confirmado {
+  border-left-color: var(--success);
+  background: var(--success-bg);
+}
+
+.appointment-block.status-em-atendimento {
+  border-left-color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.appointment-block.status-concluido {
+  border-left-color: var(--success);
+  background: #eef5ef;
+}
+
+.appointment-block.status-cancelado,
+.appointment-block.status-nao-compareceu {
+  border-left-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+/* Semana */
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(125px, 1fr));
+  min-width: 900px;
+}
+
+.week-day {
+  min-height: 220px;
+  border-right: 1px solid var(--line);
+  padding: 12px;
+}
+
+.week-day:last-child {
+  border-right: 0;
+}
+
+.week-day-header {
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.week-day-header small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Mês */
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(75px, 1fr));
+  min-width: 600px;
+}
+
+.month-weekday {
+  padding: 12px 5px;
+  background: #fafafa;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+}
+
+.month-day {
+  min-height: 105px;
+  padding: 8px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.month-day.today {
+  background: #fcf8f1;
+}
+
+.month-day-number {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.month-event {
+  display: block;
+  width: 100%;
+  padding: 4px 5px;
+  margin-bottom: 3px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--info-bg);
+  color: var(--primary);
+  text-align: left;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Listas */
+
+.data-list {
+  display: grid;
+  gap: 10px;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.list-item strong {
+  display: block;
+  font-size: 13px;
+}
+
+.list-item small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-state strong {
+  display: block;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+/* Estados */
+
+.status,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.status.confirmado {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status.agendado {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.status.em-atendimento {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.status.concluido {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status.cancelado,
+.status.nao-compareceu {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Janela de marcação */
+
+.modal {
+  width: min(600px, calc(100% - 28px));
+  max-height: 90vh;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 20px 70px rgba(0,0,0,.2);
+  overflow: auto;
+}
+
+.modal::backdrop {
+  background: rgba(20, 30, 35, .55);
+  backdrop-filter: blur(3px);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 23px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-header h2 {
+  font-size: 18px;
+}
+
+.modal-body {
+  padding: 22px;
+}
+
+.modal-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 24px;
+}
+
+/* Notificações */
+
+.toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 10000;
+  max-width: min(380px, calc(100% - 44px));
+  padding: 13px 18px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: var(--shadow);
+  animation: toast-in .25s ease;
+}
+
+.toast.error {
+  background: var(--danger);
+}
+
+.toast.success {
+  background: var(--success);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Separadores e utilitários */
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 18px 0;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mt-10 { margin-top: 10px; }
+.mt-20 { margin-top: 20px; }
+.mb-20 { margin-bottom: 20px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 215px;
+    min-width: 215px;
+  }
+
+  .main-content {
+    padding: 22px;
+  }
+
+  .calendar-toolbar {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -270px;
+    z-index: 1000;
+    width: 250px;
+    min-width: 0;
+    height: 100vh;
+    min-height: 100vh;
+    transition: left .25s ease;
+    box-shadow: 10px 0 30px rgba(0,0,0,.12);
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .main-content {
+    padding: 17px 13px;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--primary);
+    font-size: 20px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    margin-bottom: 22px;
+  }
+
+  .topbar h1 {
+    font-size: 21px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .calendar-toolbar {
+    padding: 13px;
+  }
+
+  .calendar-toolbar > * {
+    width: 100%;
+  }
+
+  .date-navigation {
+    justify-content: space-between;
+  }
+
+  .date-navigation strong {
+    min-width: 0;
+  }
+
+  .view-switch {
+    justify-content: space-between;
+  }
+
+  .view-switch button {
+    flex: 1;
+  }
+
+  .calendar-filters select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .form-grid,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group.full {
+    grid-column: auto;
+  }
+
+  .panel,
+  .card {
+    padding: 16px;
+  }
+
+  .modal {
+    width: calc(100% - 20px);
+    max-height: 94vh;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .list-item {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-card {
+    padding: 25px 20px;
+  }
+
+  .topbar h1 {
+    font-size: 19px;
+  }
+
+  .date-navigation strong {
+    font-size: 12px;
+  }
+}
+
+/* =====================================================
+   EBS BEAUTY ESSENCIAL
+   COMPATIBILIDADE COM O HTML ATUAL
+===================================================== */
+
+/* Marca e cabeçalho da aplicação */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand strong {
+  display: block;
+  font-size: 15px;
+}
+
+.brand small {
+  display: block;
+  color: #bdc5c9;
+  font-size: 11px;
+}
+
+.sidebar-brand .brand {
+  color: #fff;
+}
+
+/* Navegação lateral */
+
+.main-nav {
+  display: grid;
+  gap: 7px;
+}
+
+.main-nav button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #d8dfe2;
+  text-align: left;
+  transition: background .2s, color .2s;
+}
+
+.main-nav button:hover {
+  background: rgba(255,255,255,.09);
+  color: #fff;
+}
+
+.main-nav button.active {
+  background: rgba(184,155,114,.2);
+  color: #fff;
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.logout-button {
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #d8dfe2;
+  text-align: left;
+}
+
+.logout-button:hover {
+  background: rgba(255,255,255,.09);
+  color: #fff;
+}
+
+/* Botões do HTML */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 650;
+  transition: .2s;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: var(--primary-light);
+}
+
+.button-secondary {
+  background: #fff;
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.button-secondary:hover {
+  background: var(--surface-soft);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* Títulos e secções */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.section-heading h2 {
+  font-size: 21px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Formulários */
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-row > div {
+  min-width: 0;
+}
+
+.form-row .full-width {
+  grid-column: 1 / -1;
+}
+
+/* Configurações */
+
+.settings-panel {
+  max-width: 720px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Agenda */
+
+.view-button {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.view-button.active {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 1px 5px rgba(0,0,0,.08);
+  font-weight: 700;
+}
+
+/* Utilizador */
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-light);
+  color: var(--primary);
+  font-weight: 750;
+}
+
+.today-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Janelas */
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 18px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+/* Campos e botões */
+
+button:focus-visible {
+  outline: 3px solid rgba(184,155,114,.35);
+  outline-offset: 2px;
+}
+
+/* Mobile */
+
+@media (max-width: 680px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row .full-width {
+    grid-column: auto;
+  }
+
+  .settings-panel {
+    padding: 16px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .modal-actions .button,
+  .modal-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 680px) {
+  #sidebar {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: -270px;
+    width: 250px;
+    height: 100vh;
+    z-index: 9999;
+    transition: left .25s ease;
+    overflow-y: auto;
+  }
+
+  #sidebar.open {
+    left: 0 !important;
+  }
+
+  #mobileMenuBtn {
+    position: relative;
+    z-index: 10000;
+    display: inline-flex;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+}
+
+/* =========================================
+   AJUSTE DA JANELA DE MARCAÇÃO NO TELEMÓVEL
+========================================= */
+
+@media (max-width: 680px) {
+
+  #appointmentDialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+
+    width: calc(100% - 24px);
+    max-width: 560px;
+
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  #appointmentDialog form {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #appointmentDialog .form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  #appointmentDialog .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #fff;
+  }
+
+  #appointmentDialog .whatsapp-control {
+    margin: 16px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-soft);
+  }
+
+  #appointmentDialog .whatsapp-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #appointmentDialog .whatsapp-actions button {
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  #appointmentDialog .modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: #fff;
+  }
+}
+
+/* =========================================
+   CORREÇÃO DA JANELA NO IPHONE
+========================================= */
+
+@media (max-width: 680px) {
+
+  #appointmentDialog {
+    position: fixed !important;
+
+    top: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    left: 12px !important;
+
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+
+    margin: auto !important;
+    transform: none !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    border-radius: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #appointmentDialog form {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #appointmentDialog .form-grid {
+    width: 100%;
+    padding: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #appointmentDialog label {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  #appointmentDialog input,
+  #appointmentDialog select,
+  #appointmentDialog textarea {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #appointmentDialog .whatsapp-control {
+    margin: 16px;
+    min-width: 0;
+  }
+
+  #appointmentDialog .whatsapp-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #appointmentDialog .whatsapp-actions button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+/* CORREÇÃO FINAL DO ALINHAMENTO NO IPHONE */
+
+@media (max-width: 680px) {
+  dialog#appointmentDialog {
+    position: fixed !important;
+
+    top: 12px !important;
+    bottom: 12px !important;
+    left: 50% !important;
+    right: auto !important;
+
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    height: auto !important;
+    max-height: none !important;
+
+    margin: 0 !important;
+    transform: translateX(-50%) !important;
+
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  #appointmentDialog form {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ===== EBS — IDENTIDADE VISUAL ===== */
+
+:root {
+  --primary: #243B53;
+  --primary-light: #344F6B;
+  --accent: #B89B72;
+  --accent-light: #E8DCCB;
+  --background: #F3F5F7;
+  --surface: #FFFFFF;
+  --surface-soft: #F7F9FB;
+  --text: #263746;
+  --muted: #75818C;
+  --line: #DCE3E9;
+}
+
+/* Botões principais */
+.button.primary {
+  background: #243B53;
+  color: #FFFFFF;
+  border-color: #243B53;
+}
+
+.button.primary:hover {
+  background: #344F6B;
+}
+
+/* Botões secundários */
+.button.secondary {
+  background: #FFFFFF;
+  color: #243B53;
+  border-color: #DCE3E9;
+}
+
+/* Botão de novo agendamento */
+#newAppointmentBtn {
+  background: #B89B72;
+  color: #FFFFFF;
+  border-color: #B89B72;
+}
+
+/* Separadores da agenda */
+.view-button.active {
+  background: #243B53;
+  color: #FFFFFF;
+}
+
+/* Cabeçalhos */
+.day-grid-header,
+.month-weekday {
+  background: #E8EDF2;
+  color: #243B53;
+}
+
+/* Cartões dos agendamentos */
+.appointment-block {
+  background: #EAF0F6;
+  border-left-color: #3D6685;
+  color: #243B53;
+}
+
+.appointment-block.status-confirmado {
+  background: #E8F4EF;
+  border-left-color: #36866B;
+}
+
+/* ===== LOGÓTIPO EBS BEAUTY SYSTEMS ===== */
+
+.brand {
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 185px;
+  height: 125px;
+  margin: 0 auto 18px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 10px;
+}
+
+.sidebar .brand {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 5px 0 22px;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+  margin-bottom: 22px;
+}
+
+.sidebar .brand > div {
+  width: 100%;
+}
+
+.sidebar .brand strong {
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.sidebar .brand small {
+  color: #d6c5a5;
+  letter-spacing: 1px;
+}
+
+/* Ajuste para telemóveis */
+@media (max-width: 680px) {
+  .brand-logo {
+    max-width: 170px;
+    height: 115px;
+  }
+}
+
+/* AJUSTE DO TAMANHO DO LOGÓTIPO EBS */
+
+#sidebar .brand-logo {
+  display: block;
+  width: 90px !important;
+  height: 90px !important;
+  max-width: 90px !important;
+  object-fit: contain;
+  object-position: center;
+  margin: 0 auto 12px;
+}
+
+#sidebar .brand {
+  width: 100%;
+  padding: 15px 8px 18px;
+  align-items: center;
+  text-align: center;
+}
+
+/* EBS — CORREÇÃO DEFINITIVA DO LOGÓTIPO */
+
+@media (max-width: 680px) {
+  #sidebar {
+    width: 250px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+  }
+
+  #sidebar .brand {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  #sidebar .brand-logo {
+    display: block !important;
+    width: 75px !important;
+    height: 75px !important;
+    max-width: 75px !important;
+    max-height: 75px !important;
+    min-width: 75px !important;
+    object-fit: contain !important;
+    flex: 0 0 75px !important;
+    margin: 10px auto !important;
+  }
+}
+
+/* EBS — CABEÇALHO PROFISSIONAL */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar .eyebrow {
+  color: #B89B72;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.topbar h1 {
+  color: #243B53;
+  margin-top: 3px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.today-label {
+  padding: 9px 13px;
+  border: 1px solid #DCE3E9;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #243B53;
+  font-weight: 600;
+}
+
+.avatar {
+  background: #243B53;
+  color: #E8DCCB;
+  border: 2px solid #B89B72;
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar > div:first-of-type {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+    padding-left: 52px;
+  }
+
+  .today-label {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
+
+/* EBS — ORGANIZAÇÃO DOS FILTROS DA AGENDA NO TELEMÓVEL */
+
+@media (max-width: 680px) {
+  .calendar-filters {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    padding: 12px;
+  }
+
+  .calendar-filters label {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+
+  .calendar-filters input,
+  .calendar-filters select {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-top: 5px;
+  }
+}
+
+/* ===== AJUSTE DOS FILTROS DA AGENDA ===== */
+
+.calendar-filters {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: end;
+}
+
+.calendar-filters > label {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.calendar-filters input,
+.calendar-filters select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Telemóveis */
+@media (max-width: 680px) {
+  .calendar-filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* =========================================
+   EBS — AJUSTE DA DATA DA AGENDA
+   COMPUTADOR E IPHONE
+========================================= */
+
+.date-navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.date-navigation-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.current-date-label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: #243B53;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+/* Ajuste para telemóveis */
+
+@media (max-width: 680px) {
+
+  .date-navigation {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 15px;
+    width: 100%;
+  }
+
+  .date-navigation-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .date-navigation-buttons .icon-button {
+    width: 46px;
+    height: 46px;
+    font-size: 23px;
+  }
+
+  .date-navigation-buttons #todayBtn {
+    min-width: 100px;
+    height: 46px;
+  }
+
+  .current-date-label {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    padding: 4px 8px 10px;
+    font-size: 21px;
+    line-height: 1.4;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 380px) {
+  .current-date-label {
+    font-size: 19px;
+  }
+}
+
+/* EBS — TAMANHO DISCRETO DOS AGENDAMENTOS */
+
+.appointment-block {
+  padding: 6px 7px !important;
+  overflow: visible;
+}
+
+.appointment-block strong {
+  font-size: 12px !important;
+  line-height: 1.3;
+}
+
+.appointment-block small {
+  font-size: 11px !important;
+  line-height: 1.3;
+  margin-top: 2px !important;
+}
+
+/* Fazer a marcação ocupar a duração real */
+
+.slot-cell:has(.appointment-block.spans-duration) {
+  z-index: 10;
+}
+
+.appointment-block.spans-duration {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  z-index: 5;
+  width: calc(100% - 6px);
+  max-width: calc(100% - 6px);
+  box-sizing: border-box;
+}
+
+/* EBS — JANELA DE MARCAÇÃO NO IPHONE */
+
+@media (max-width: 680px) {
+  dialog#appointmentDialog {
+    position: fixed !important;
+    inset: max(16px, env(safe-area-inset-top))
+           12px
+           max(16px, env(safe-area-inset-bottom))
+           12px !important;
+
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    transform: none !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #appointmentDialog .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+  }
+}
+/* MARCAÇÕES DE 30 MINUTOS */
+
+.appointment-block.short-appointment {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 3px 6px !important;
+  overflow: hidden !important;
+  white-space: nowrap;
+}
+
+.appointment-block.short-appointment strong {
+  display: block;
+  font-size: 11px !important;
+  line-height: 18px !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.appointment-block.short-appointment small {
+  display: none !important;
+}
+#deleteAppointmentBtn {
+  background: #FBEAEA;
+  color: #BD5555;
+  border: 1px solid #EBCACA;
+}
+
+#deleteAppointmentBtn:hover {
+  background: #F5DADA;
+}
+
+#deleteAppointmentBtn.hidden {
+  display: none !important;
+}
+
+
+/* =========================================
+   EBS — JANELA NOVO AGENDAMENTO
+   AJUSTE PARA COMPUTADOR E TELEMÓVEL
+========================================= */
+
+#appointmentDialog {
+  width: min(680px, calc(100vw - 40px));
+  max-width: 680px;
+  max-height: 90vh;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+
+#appointmentDialog form {
+  width: 100%;
+  min-width: 0;
+}
+
+#appointmentDialog .modal-header {
+  padding: 20px 24px;
+  background: #fff;
+}
+
+#appointmentDialog .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+  padding: 22px 24px 12px;
+}
+
+#appointmentDialog label {
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+
+#appointmentDialog input,
+#appointmentDialog select,
+#appointmentDialog textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+
+#appointmentDialog > form > label {
+  padding: 0 24px 18px;
+}
+
+#appointmentDialog .whatsapp-control {
+  margin: 0 24px 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+#appointmentDialog .whatsapp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+#appointmentDialog .whatsapp-actions .button {
+  flex: 1 1 155px;
+  min-width: 0;
+  white-space: normal;
+}
+
+#appointmentDialog .modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+
+@media (max-width: 680px) {
+  #appointmentDialog {
+    position: fixed !important;
+    inset: max(12px, env(safe-area-inset-top))
+           10px
+           max(12px, env(safe-area-inset-bottom))
+           10px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #appointmentDialog .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 15px 17px;
+  }
+
+  #appointmentDialog .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding: 16px 17px 10px;
+  }
+
+  #appointmentDialog > form > label {
+    padding: 0 17px 16px;
+  }
+
+  #appointmentDialog .whatsapp-control {
+    margin: 0 17px 16px;
+    padding: 13px;
+  }
+
+  #appointmentDialog .whatsapp-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  #appointmentDialog .whatsapp-actions .button,
+  #appointmentDialog .modal-actions .button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  #appointmentDialog .modal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 9;
+    flex-direction: column-reverse;
+    padding: 13px 17px;
+  }
+}
+
+/* Garantir que os ecrãs ocultos não aparecem */
+[hidden] {
+  display: none !important;
+}
