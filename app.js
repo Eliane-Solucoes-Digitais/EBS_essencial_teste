@@ -196,23 +196,59 @@ function createId() {
    5. ARMAZENAMENTO LOCAL
 ========================================= */
 
-function saveData() {
-  const data = {
-    salon: state.salon,
-    bufferMinutes: state.bufferMinutes,
-    appointments: state.appointments,
-    clients: state.clients,
-    services: state.services,
-    professionals: state.professionals
-  };
+
+async function saveData() {
+  if (!state.user || !state.salonId) {
+    showError(null, "É necessário iniciar sessão para guardar os dados.");
+    return false;
+  }
 
   try {
-    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(data));
+    const salonRef = doc(db, "saloes", state.salonId);
+
+    await setDoc(salonRef, {
+      ...state.salon,
+      ownerUid: state.user.uid,
+      bufferMinutes: Number(state.bufferMinutes || 0)
+    }, { merge: true });
+
+    const collections = [
+      { name: "clientes", items: state.clients },
+      { name: "serviços", items: state.services },
+      { name: "profissionais", items: state.professionals },
+      { name: "agendamentos", items: state.appointments }
+    ];
+
+    for (const group of collections) {
+      for (const item of group.items) {
+        if (!item.id) continue;
+
+        const { id, ...data } = item;
+
+        const itemRef = doc(
+          db,
+          "saloes",
+          state.salonId,
+          group.name,
+          String(id)
+        );
+
+        await setDoc(itemRef, {
+          ...data,
+          ownerUid: state.user.uid
+        }, { merge: true });
+      }
+    }
+
+    console.log("EBS: dados guardados no Firestore.");
+    return true;
+
   } catch (error) {
-    showError(error, "Não foi possível guardar os dados neste navegador.");
+    console.error("Erro ao guardar no Firebase:", error);
+    showError(error, "Não foi possível guardar os dados no Firebase.");
+    return false;
   }
 }
-
 
 async function loadData() {
   if (!state.user) {
