@@ -1814,6 +1814,7 @@ function renderClients() {
 }
 
 
+
 function renderCancelledAppointments() {
   const list = $("cancelledAppointmentsList");
   if (!list) return;
@@ -1834,29 +1835,53 @@ function renderCancelledAppointments() {
     return;
   }
 
-  list.innerHTML = cancelled.map((appointment) => `
-    <div class="list-item">
-      <div>
-        <strong>${escapeHTML(getClientName(appointment.clientId))}</strong>
-        <small>
-          ${escapeHTML(appointment.date || "")}
-          · ${escapeHTML(appointment.time || "")}
-          · ${escapeHTML(getProfessionalName(appointment.professionalId))}
-        </small>
-        <small>
-          Serviço: ${escapeHTML(getServiceName(appointment.serviceId))}
-        </small>
-        <small>
-          Histórico WhatsApp: ${
-            Array.isArray(appointment.whatsappHistory)
-              ? appointment.whatsappHistory.length
-              : 0
-          } registo(s)
-        </small>
-      </div>
-      <span class="badge">Cancelado</span>
-    </div>
-  `).join("");
+  list.innerHTML = cancelled.map((appointment) => {
+    const events = Array.isArray(appointment.whatsappHistory)
+      ? appointment.whatsappHistory
+      : [];
+
+    const historyHTML = events.length
+      ? events.map((event) => {
+          const date = event.at && !isNaN(new Date(event.at).getTime())
+            ? new Date(event.at).toLocaleString("pt-PT")
+            : "Data não disponível";
+
+          return `
+            <div class="cancelled-history-event">
+              <strong>${escapeHTML(event.description || "Registo WhatsApp")}</strong>
+              <small>${escapeHTML(date)}</small>
+            </div>
+          `;
+        }).join("")
+      : "<p>Esta marcação não tem registos de WhatsApp.</p>";
+
+    return `
+      <details class="list-item cancelled-history-card">
+        <summary>
+          <div>
+            <strong>${escapeHTML(getClientName(appointment.clientId))}</strong>
+            <small>
+              ${escapeHTML(appointment.date || "")}
+              · ${escapeHTML(appointment.time || "")}
+              · ${escapeHTML(getProfessionalName(appointment.professionalId))}
+            </small>
+            <small>
+              Serviço: ${escapeHTML(getServiceName(appointment.serviceId))}
+            </small>
+            <small>
+              Histórico WhatsApp: ${events.length} registo(s)
+            </small>
+          </div>
+          <span class="badge">Cancelado</span>
+        </summary>
+
+        <div class="cancelled-history-details">
+          <strong>Histórico completo do WhatsApp</strong>
+          ${historyHTML}
+        </div>
+      </details>
+    `;
+  }).join("");
 }
 
      
