@@ -28,6 +28,7 @@ import {
   setDoc,
   collection,
   getDocs,
+  serverTimestamp,
   writeBatch
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -250,24 +251,85 @@ async function saveData() {
   }
 }
 
+
 async function loadData() {
   if (!state.user) {
     throw new Error("É necessário iniciar sessão.");
   }
 
-  state.salonId = "principal";
+  // Cada estética terá um identificador próprio.
+  state.salonId = state.user.uid;
 
   const salonRef = doc(db, "saloes", state.salonId);
-  const salonSnap = await getDoc(salonRef);
+  let salonSnap = await getDoc(salonRef);
+
+  // Cria o espaço da estética apenas no primeiro acesso.
+  if (!salonSnap.exists()) {
+    await setDoc(salonRef, {
+      name: "EBS Beauty Essencial",
+      ownerUid: state.user.uid,
+      bufferMinutes: 0
+    });
+
+    salonSnap = await getDoc(salonRef);
+  }
 
   if (!salonSnap.exists()) {
-    throw new Error("O salão principal não foi encontrado no Firestore.");
+    throw new Error("Não foi possível criar o espaço da estética.");
   }
 
   const salonData = salonSnap.data();
 
   if (salonData.ownerUid !== state.user.uid) {
     throw new Error("Este utilizador não tem acesso a este salão.");
+  }
+
+  // Verifica se já existe uma licença.
+  const licenseRef = doc(
+    db,
+    "saloes",
+    state.salonId,
+    "licencas",
+    "estado"
+  );
+
+  let licenseSnap = await getDoc(licenseRef);
+
+  // A licença de 7 dias é criada apenas uma vez.
+  if (!licenseSnap.exists()) {
+    await setDoc(licenseRef, {
+      ownerUid: state.user.uid,
+      status: "trial",
+      paymentStatus: "pending",
+      trialStartedAt: serverTimestamp()
+    });
+
+    licenseSnap = await getDoc(licenseRef);
+  }
+
+  if (!licenseSnap.exists()) {
+    throw new Error("Não foi possível verificar a licença.");
+  }
+
+  const license = licenseSnap.data();
+
+  const paidLicense =
+    license.status === "active" &&
+    license.paymentStatus === "paid";
+
+  const trialStart = license.trialStartedAt?.toDate?.();
+
+  const validTrial =
+    license.status === "trial" &&
+    license.paymentStatus === "pending" &&
+    license.ownerUid === state.user.uid &&
+    trialStart instanceof Date &&
+    Date.now() < trialStart.getTime() + (7 * 24 * 60 * 60 * 1000);
+
+  if (!paidLicense && !validTrial) {
+    throw new Error(
+      "O período experimental terminou ou a licença não está ativa. Contacte a administração."
+    );
   }
 
   state.salon = {
@@ -358,12 +420,14 @@ async function loadData() {
 
   console.log("EBS: dados carregados do Firestore.", {
     salonId: state.salonId,
+    licenseStatus: license.status,
     clients: state.clients.length,
     services: state.services.length,
     professionals: state.professionals.length,
     appointments: state.appointments.length
   });
 }
+
 
 
 function createDemoData() {
