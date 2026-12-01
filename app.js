@@ -1708,11 +1708,12 @@ function renderClients() {
    23. SERVIÇOS
 ========================================= */
 
+
 function setupServiceForm() {
   const form = $("serviceForm");
   if (!form) return;
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const name = $("serviceName").value.trim();
@@ -1729,20 +1730,30 @@ function setupServiceForm() {
       return;
     }
 
-    state.services.push({
+    const service = {
       id: createId(),
       name,
       duration,
       price
-    });
+    };
 
-    saveData();
+    state.services.push(service);
+
+    const saved = await saveData();
+
+    if (!saved) {
+      state.services = state.services.filter(
+        (item) => item.id !== service.id
+      );
+      return;
+    }
+
     renderServices();
     refreshAppointmentOptions();
 
     form.reset();
 
-    notify("Serviço adicionado.");
+    notify("Serviço guardado no Firebase com sucesso.");
   });
 }
 
