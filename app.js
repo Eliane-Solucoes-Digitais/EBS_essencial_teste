@@ -789,7 +789,8 @@ function getAppointmentsForDate(date) {
   const key = dateKey(date);
 
   return state.appointments.filter((appointment) => {
-    return appointment.date === key;
+    return appointment.date === key &&
+      appointment.status !== "Cancelado";
   });
 }
 
