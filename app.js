@@ -572,6 +572,7 @@ function setupNavigation() {
   });
 }
 
+
 function openPage(page) {
   state.activePage = page;
 
@@ -590,11 +591,16 @@ function openPage(page) {
     clients: "Clientes",
     services: "Serviços",
     team: "Equipa",
-    settings: "Configurações"
+    settings: "Configurações",
+    history: "Histórico de marcações"
   };
 
   if ($("pageTitle")) {
     $("pageTitle").textContent = titles[page] || "EBS Essencial";
+  }
+
+  if (page === "history") {
+    renderCancelledAppointments();
   }
 
   const sidebar = $("sidebar");
