@@ -1807,6 +1807,53 @@ function renderClients() {
   });
 }
 
+
+function renderCancelledAppointments() {
+  const list = $("cancelledAppointmentsList");
+  if (!list) return;
+
+  const cancelled = state.appointments
+    .filter((appointment) => appointment.status === "Cancelado")
+    .sort((a, b) => {
+      return new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date);
+    });
+
+  if (!cancelled.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <strong>Sem marcações canceladas</strong>
+        As marcações canceladas aparecerão aqui.
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = cancelled.map((appointment) => `
+    <div class="list-item">
+      <div>
+        <strong>${escapeHTML(getClientName(appointment.clientId))}</strong>
+        <small>
+          ${escapeHTML(appointment.date || "")}
+          · ${escapeHTML(appointment.time || "")}
+          · ${escapeHTML(getProfessionalName(appointment.professionalId))}
+        </small>
+        <small>
+          Serviço: ${escapeHTML(getServiceName(appointment.serviceId))}
+        </small>
+        <small>
+          Histórico WhatsApp: ${
+            Array.isArray(appointment.whatsappHistory)
+              ? appointment.whatsappHistory.length
+              : 0
+          } registo(s)
+        </small>
+      </div>
+      <span class="badge">Cancelado</span>
+    </div>
+  `).join("");
+}
+
+     
 /* =========================================
    23. SERVIÇOS
 ========================================= */
