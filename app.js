@@ -1289,11 +1289,12 @@ function setupForms() {
    18. GUARDAR MARCAÇÕES
 ========================================= */
 
+
 function setupAppointmentForm() {
   const form = $("appointmentForm");
   if (!form) return;
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const id = $("appointmentId").value;
@@ -1332,28 +1333,36 @@ function setupAppointmentForm() {
 
     if (!validateAppointment(appointment, id)) return;
 
+    const previousAppointments = state.appointments.map(
+      (item) => ({ ...item })
+    );
+
     if (id) {
-      const index = state.appointments.findIndex((item) => item.id === id);
+      const index = state.appointments.findIndex(
+        (item) => item.id === id
+      );
 
-      if (index !== -1) {
-        const previous = state.appointments[index];
-
-        state.appointments[index] = {
-          ...previous,
-          ...appointment,
-          whatsappStatus: previous.whatsappStatus || "not_sent",
-          whatsappSentAt: previous.whatsappSentAt || null,
-          confirmedAt: previous.confirmedAt || null
-        };
-
-        if (appointment.status === "Confirmado") {
-          state.appointments[index].whatsappStatus = "confirmed";
-          state.appointments[index].confirmedAt =
-            previous.confirmedAt || new Date().toISOString();
-        }
+      if (index === -1) {
+        notify("Marcação não encontrada.", "error");
+        return;
       }
 
-      notify("Marcação atualizada.");
+      const previous = state.appointments[index];
+
+      state.appointments[index] = {
+        ...previous,
+        ...appointment,
+        whatsappStatus: previous.whatsappStatus || "not_sent",
+        whatsappSentAt: previous.whatsappSentAt || null,
+        confirmedAt: previous.confirmedAt || null
+      };
+
+      if (appointment.status === "Confirmado") {
+        state.appointments[index].whatsappStatus = "confirmed";
+        state.appointments[index].confirmedAt =
+          previous.confirmedAt || new Date().toISOString();
+      }
+
     } else {
       state.appointments.push({
         id: createId(),
@@ -1367,13 +1376,24 @@ function setupAppointmentForm() {
           : null,
         createdAt: new Date().toISOString()
       });
-
-      notify("Marcação criada.");
     }
 
-    saveData();
+    const saved = await saveData();
+
+    if (!saved) {
+      state.appointments = previousAppointments;
+      renderCalendar();
+      return;
+    }
+
     renderCalendar();
     closeAppointmentDialog();
+
+    notify(
+      id
+        ? "Marcação atualizada no Firebase."
+        : "Marcação guardada no Firebase."
+    );
   });
 }
 
