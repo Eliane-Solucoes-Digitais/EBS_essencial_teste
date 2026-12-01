@@ -1822,11 +1822,12 @@ function renderServices() {
    24. PROFISSIONAIS
 ========================================= */
 
+
 function setupProfessionalForm() {
   const form = $("professionalForm");
   if (!form) return;
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const name = $("professionalName").value.trim();
@@ -1843,22 +1844,32 @@ function setupProfessionalForm() {
       return;
     }
 
-    state.professionals.push({
+    const professional = {
       id: createId(),
       name,
       start,
       end,
       active: true
-    });
+    };
 
-    saveData();
+    state.professionals.push(professional);
+
+    const saved = await saveData();
+
+    if (!saved) {
+      state.professionals = state.professionals.filter(
+        (item) => item.id !== professional.id
+      );
+      return;
+    }
+
     renderProfessionals();
     refreshAppointmentOptions();
     renderCalendar();
 
     form.reset();
 
-    notify("Profissional adicionado.");
+    notify("Profissional guardado no Firebase com sucesso.");
   });
 }
 
