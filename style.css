@@ -2144,3 +2144,37 @@ button:focus-visible {
 }
 
 
+/* HISTÓRICO E BOTÃO WHATSAPP */
+#appointmentDialog .whatsapp-button {
+  background: #d9f3df;
+  color: #174b2b;
+  border: 1px solid #b8e3c2;
+}
+
+#appointmentDialog .whatsapp-button:hover {
+  background: #c7ebd0;
+}
+
+#appointmentDialog .whatsapp-history {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+#appointmentDialog .whatsapp-history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+#appointmentDialog .whatsapp-history-item strong {
+  font-size: 14px;
+}
+
+#appointmentDialog .whatsapp-history-item small {
+  color: #777;
+  font-size: 12px;
+}
+
