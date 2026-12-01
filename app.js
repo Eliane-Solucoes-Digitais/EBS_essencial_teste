@@ -1592,6 +1592,7 @@ function setupWhatsAppButton() {
   });
 }
 
+
 /* =========================================
    22. CLIENTES
 ========================================= */
@@ -1600,7 +1601,7 @@ function setupClientForm() {
   const form = $("clientForm");
   if (!form) return;
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const name = $("clientName").value.trim();
@@ -1612,20 +1613,30 @@ function setupClientForm() {
       return;
     }
 
-    state.clients.push({
+    const client = {
       id: createId(),
       name,
       phone,
       email
-    });
+    };
 
-    saveData();
+    state.clients.push(client);
+
+    const saved = await saveData();
+
+    if (!saved) {
+      state.clients = state.clients.filter(
+        (item) => item.id !== client.id
+      );
+      return;
+    }
+
     renderClients();
     refreshAppointmentOptions();
 
     form.reset();
 
-    notify("Cliente adicionado.");
+    notify("Cliente guardado no Firebase com sucesso.");
   });
 }
 
