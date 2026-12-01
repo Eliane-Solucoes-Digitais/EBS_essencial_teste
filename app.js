@@ -1211,11 +1211,13 @@ function openAppointmentDialog(appointment = null, preset = {}) {
   }
 }
 
+
 function updateWhatsAppPanel(appointment = null) {
   const status = $("whatsappStatus");
   const sendButton = $("whatsappAppointmentBtn");
   const registerButton = $("markWhatsAppSentBtn");
   const confirmButton = $("confirmClientBtn");
+  const history = $("whatsappHistory");
 
   const saved = Boolean(appointment?.id);
   const whatsappStatus = appointment?.whatsappStatus || "not_sent";
@@ -1241,11 +1243,32 @@ function updateWhatsAppPanel(appointment = null) {
   }
 
   if (registerButton) {
-    registerButton.disabled = !saved || whatsappStatus === "confirmed";
+    registerButton.disabled = !saved;
   }
 
   if (confirmButton) {
     confirmButton.disabled = !saved || whatsappStatus === "confirmed";
+  }
+
+  if (history) {
+    const events = Array.isArray(appointment?.whatsappHistory)
+      ? appointment.whatsappHistory
+      : [];
+
+    history.innerHTML = events.length
+      ? events.map(event => {
+          const date = event.at && !isNaN(new Date(event.at).getTime())
+            ? new Date(event.at).toLocaleString("pt-PT")
+            : "Data não disponível";
+
+          return `
+            <div class="whatsapp-history-item">
+              <strong>${escapeHTML(event.description || "Registo WhatsApp")}</strong>
+              <small>${escapeHTML(date)}</small>
+            </div>
+          `;
+        }).join("")
+      : "<p>Ainda não existem registos de WhatsApp.</p>";
   }
 }
 
