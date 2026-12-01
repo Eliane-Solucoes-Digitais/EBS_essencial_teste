@@ -2178,3 +2178,56 @@ button:focus-visible {
   font-size: 12px;
 }
 
+
+
+/* HISTÓRICO DETALHADO DE MARCAÇÕES */
+.cancelled-history-card {
+  display: block;
+  padding: 14px 16px;
+}
+
+.cancelled-history-card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cancelled-history-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.cancelled-history-card summary::after {
+  content: "＋";
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.cancelled-history-card[open] summary::after {
+  content: "−";
+}
+
+.cancelled-history-details {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.cancelled-history-event {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cancelled-history-event strong {
+  font-size: 13px;
+}
+
+.cancelled-history-event small {
+  color: var(--muted);
+}
+
