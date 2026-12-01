@@ -1559,57 +1559,116 @@ function setupWhatsAppButton() {
     );
   });
 
-  $("markWhatsAppSentBtn")?.addEventListener("click", () => {
-    const id = $("appointmentId")?.value;
+ 
+$("markWhatsAppSentBtn")?.addEventListener("click", async () => {
+  const id = $("appointmentId")?.value;
 
-    const appointment = state.appointments.find(
-      (item) => item.id === id
-    );
+  const appointment = state.appointments.find(
+    (item) => item.id === id
+  );
 
-    if (!appointment) {
-      notify("Marcação não encontrada.", "error");
-      return;
-    }
+  if (!appointment) {
+    notify("Marcação não encontrada.", "error");
+    return;
+  }
 
-    if (appointment.whatsappStatus === "confirmed") {
-      notify("Este cliente já está confirmado.");
-      return;
-    }
+  const previous = {
+    whatsappStatus: appointment.whatsappStatus,
+    whatsappSentAt: appointment.whatsappSentAt,
+    whatsappHistory: [...(appointment.whatsappHistory || [])]
+  };
 
+  const now = new Date().toISOString();
+
+  appointment.whatsappSentAt = now;
+
+  if (appointment.whatsappStatus !== "confirmed") {
     appointment.whatsappStatus = "pending";
-    appointment.whatsappSentAt = new Date().toISOString();
+  }
 
-    saveData();
-    updateWhatsAppPanel(appointment);
-    renderCalendar();
-
-    notify("Envio da mensagem registado.");
-  });
-
-  $("confirmClientBtn")?.addEventListener("click", () => {
-    const id = $("appointmentId")?.value;
-
-    const appointment = state.appointments.find(
-      (item) => item.id === id
-    );
-
-    if (!appointment) {
-      notify("Marcação não encontrada.", "error");
-      return;
+  appointment.whatsappHistory = [
+    ...(appointment.whatsappHistory || []),
+    {
+      type: "sent",
+      description: "Envio registado pelo salão",
+      at: now
     }
+  ];
 
-    appointment.status = "Confirmado";
-    appointment.whatsappStatus = "confirmed";
-    appointment.confirmedAt = new Date().toISOString();
+  const saved = await saveData();
 
-    $("appointmentStatus").value = "Confirmado";
+  if (!saved) {
+    appointment.whatsappStatus = previous.whatsappStatus;
+    appointment.whatsappSentAt = previous.whatsappSentAt;
+    appointment.whatsappHistory = previous.whatsappHistory;
+    return;
+  }
 
-    saveData();
-    updateWhatsAppPanel(appointment);
-    renderCalendar();
+  updateWhatsAppPanel(appointment);
+  renderCalendar();
 
-    notify("Cliente confirmado com sucesso.");
-  });
+  notify("Envio registado no histórico.");
+});
+
+
+$("confirmClientBtn")?.addEventListener("click", async () => {
+  const id = $("appointmentId")?.value;
+
+  const appointment = state.appointments.find(
+    (item) => item.id === id
+  );
+
+  if (!appointment) {
+    notify("Marcação não encontrada.", "error");
+    return;
+  }
+
+  if (appointment.whatsappStatus === "confirmed") {
+    notify("Este cliente já está confirmado.");
+    return;
+  }
+
+  const previous = {
+    status: appointment.status,
+    whatsappStatus: appointment.whatsappStatus,
+    confirmedAt: appointment.confirmedAt,
+    whatsappHistory: [...(appointment.whatsappHistory || [])]
+  };
+
+  const now = new Date().toISOString();
+
+  appointment.status = "Confirmado";
+  appointment.whatsappStatus = "confirmed";
+  appointment.confirmedAt = now;
+
+  appointment.whatsappHistory = [
+    ...(appointment.whatsappHistory || []),
+    {
+      type: "confirmed",
+      description: "Cliente confirmado pelo salão",
+      at: now
+    }
+  ];
+
+  $("appointmentStatus").value = "Confirmado";
+
+  const saved = await saveData();
+
+  if (!saved) {
+    appointment.status = previous.status;
+    appointment.whatsappStatus = previous.whatsappStatus;
+    appointment.confirmedAt = previous.confirmedAt;
+    appointment.whatsappHistory = previous.whatsappHistory;
+
+    $("appointmentStatus").value = previous.status;
+    return;
+  }
+
+  updateWhatsAppPanel(appointment);
+  renderCalendar();
+
+  notify("Confirmação guardada com sucesso.");
+});
 }
 
 
