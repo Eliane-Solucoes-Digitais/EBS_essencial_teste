@@ -1847,6 +1847,7 @@ function setupClientForm() {
   });
 }
 
+
 function renderClients() {
   const list = $("clientsList");
   if (!list) return;
@@ -1874,53 +1875,104 @@ function renderClients() {
           </small>
         </div>
 
-        <button type="button"
-          class="btn btn-small btn-danger"
-          data-delete-client="${escapeHTML(client.id)}">
-          Apagar
-        </button>
+        <div>
+          <button type="button"
+            class="btn btn-small"
+            data-edit-client="${escapeHTML(client.id)}">
+            Editar
+          </button>
+
+          <button type="button"
+            class="btn btn-small btn-danger"
+            data-delete-client="${escapeHTML(client.id)}">
+            Apagar
+          </button>
+        </div>
       </div>
     `).join("");
 
-  list.querySelectorAll("[data-delete-client]").forEach((button) => {
-  button.addEventListener("click", async () => {
-    const id = button.dataset.deleteClient;
+  list.querySelectorAll("[data-edit-client]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.editClient;
+      const client = state.clients.find((item) => item.id === id);
 
-    if (!confirm("Apagar este cliente?")) return;
+      if (!client) return;
 
-    const hasAppointments = state.appointments.some(
-      (appointment) => appointment.clientId === id
-    );
+      const previous = { ...client };
 
-    if (hasAppointments) {
-      notify(
-        "Este cliente tem marcações associadas. Apague ou altere primeiro essas marcações.",
-        "error"
-      );
-      return;
-    }
+      const name = prompt("Nome do cliente:", client.name || "");
+      if (name === null) return;
 
-    const previousClients = [...state.clients];
+      const phone = prompt("Telefone / WhatsApp:", client.phone || "");
+      if (phone === null) return;
 
-    state.clients = state.clients.filter(
-      (client) => client.id !== id
-    );
+      const email = prompt("E-mail:", client.email || "");
+      if (email === null) return;
 
-    const saved = await saveData();
+      if (!name.trim()) {
+        notify("O nome do cliente é obrigatório.", "error");
+        return;
+      }
 
-    if (!saved) {
-      state.clients = previousClients;
+      client.name = name.trim();
+      client.phone = phone.trim();
+      client.email = email.trim();
+
+      const saved = await saveData();
+
+      if (!saved) {
+        Object.assign(client, previous);
+        renderClients();
+        return;
+      }
+
       renderClients();
-      return;
-    }
+      refreshAppointmentOptions();
 
-    renderClients();
-    refreshAppointmentOptions();
-
-    notify("Cliente apagado com sucesso.");
+      notify("Cliente atualizado com sucesso.");
+    });
   });
-});
+
+  list.querySelectorAll("[data-delete-client]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.deleteClient;
+
+      if (!confirm("Apagar este cliente?")) return;
+
+      const hasAppointments = state.appointments.some(
+        (appointment) => appointment.clientId === id
+      );
+
+      if (hasAppointments) {
+        notify(
+          "Este cliente tem marcações associadas. Apague ou altere primeiro essas marcações.",
+          "error"
+        );
+        return;
+      }
+
+      const previousClients = [...state.clients];
+
+      state.clients = state.clients.filter(
+        (client) => client.id !== id
+      );
+
+      const saved = await saveData();
+
+      if (!saved) {
+        state.clients = previousClients;
+        renderClients();
+        return;
+      }
+
+      renderClients();
+      refreshAppointmentOptions();
+
+      notify("Cliente apagado com sucesso.");
+    });
+  });
 }
+
 
 function renderCancelledAppointments() {
   const list = $("cancelledAppointmentsList");
