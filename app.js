@@ -221,24 +221,48 @@ async function saveData() {
     ];
 
     for (const group of collections) {
-      for (const item of group.items) {
-        if (!item.id) continue;
+      const collectionRef = collection(
+        db,
+        "saloes",
+        state.salonId,
+        group.name
+      );
 
-        const { id, ...data } = item;
+      const snapshot = await getDocs(collectionRef);
+      const batch = writeBatch(db);
+
+      const currentIds = new Set(
+        group.items.map(item => String(item.id))
+      );
+
+      // Apaga do Firebase os registos que já não existem no estado.
+      snapshot.forEach((document) => {
+        if (!currentIds.has(document.id)) {
+          batch.delete(document.ref);
+        }
+      });
+
+      // Guarda os registos atuais.
+      group.items.forEach((item) => {
+        if (!item.id) return;
 
         const itemRef = doc(
           db,
           "saloes",
           state.salonId,
           group.name,
-          String(id)
+          String(item.id)
         );
 
-        await setDoc(itemRef, {
+        const { id, ...data } = item;
+
+        batch.set(itemRef, {
           ...data,
           ownerUid: state.user.uid
         }, { merge: true });
-      }
+      });
+
+      await batch.commit();
     }
 
     console.log("EBS: dados guardados no Firestore.");
@@ -250,7 +274,6 @@ async function saveData() {
     return false;
   }
 }
-
 
 async function loadData() {
   if (!state.user) {
