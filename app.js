@@ -1909,7 +1909,7 @@ function renderClients() {
     notify("Cliente apagado com sucesso.");
   });
 });
-
+}
 
 function renderCancelledAppointments() {
   const list = $("cancelledAppointmentsList");
@@ -2104,7 +2104,7 @@ function renderServices() {
     notify("Serviço apagado com sucesso.");
   });
 });
-
+}
 /* =========================================
    24. PROFISSIONAIS
 ========================================= */
@@ -2234,6 +2234,8 @@ function renderProfessionals() {
   });
 });
 
+}
+   
 /* =========================================
    25. INICIALIZAÇÃO ÚNICA
 ========================================= */
