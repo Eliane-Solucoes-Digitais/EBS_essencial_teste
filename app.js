@@ -1872,34 +1872,43 @@ function renderClients() {
     `).join("");
 
   list.querySelectorAll("[data-delete-client]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.deleteClient;
+  button.addEventListener("click", async () => {
+    const id = button.dataset.deleteClient;
 
-      if (!confirm("Apagar este cliente?")) return;
+    if (!confirm("Apagar este cliente?")) return;
 
-      const hasAppointments = state.appointments.some(
-        (appointment) => appointment.clientId === id
+    const hasAppointments = state.appointments.some(
+      (appointment) => appointment.clientId === id
+    );
+
+    if (hasAppointments) {
+      notify(
+        "Este cliente tem marcações associadas. Apague ou altere primeiro essas marcações.",
+        "error"
       );
+      return;
+    }
 
-      if (hasAppointments) {
-        notify(
-          "Este cliente tem marcações associadas. Apague ou altere primeiro essas marcações.",
-          "error"
-        );
-        return;
-      }
+    const previousClients = [...state.clients];
 
-      state.clients = state.clients.filter((client) => client.id !== id);
+    state.clients = state.clients.filter(
+      (client) => client.id !== id
+    );
 
-      saveData();
+    const saved = await saveData();
+
+    if (!saved) {
+      state.clients = previousClients;
       renderClients();
-      refreshAppointmentOptions();
+      return;
+    }
 
-      notify("Cliente apagado.");
-    });
+    renderClients();
+    refreshAppointmentOptions();
+
+    notify("Cliente apagado com sucesso.");
   });
-}
-
+});
 
 
 function renderCancelledAppointments() {
@@ -2057,34 +2066,44 @@ function renderServices() {
     </div>
   `).join("");
 
-  list.querySelectorAll("[data-delete-service]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.deleteService;
+ list.querySelectorAll("[data-delete-service]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const id = button.dataset.deleteService;
 
-      if (!confirm("Apagar este serviço?")) return;
+    if (!confirm("Apagar este serviço?")) return;
 
-      const hasAppointments = state.appointments.some(
-        (appointment) => appointment.serviceId === id
+    const hasAppointments = state.appointments.some(
+      (appointment) => appointment.serviceId === id
+    );
+
+    if (hasAppointments) {
+      notify(
+        "Este serviço tem marcações associadas. Altere primeiro essas marcações.",
+        "error"
       );
+      return;
+    }
 
-      if (hasAppointments) {
-        notify(
-          "Este serviço tem marcações associadas. Altere primeiro essas marcações.",
-          "error"
-        );
-        return;
-      }
+    const previousServices = [...state.services];
 
-      state.services = state.services.filter((service) => service.id !== id);
+    state.services = state.services.filter(
+      (service) => service.id !== id
+    );
 
-      saveData();
+    const saved = await saveData();
+
+    if (!saved) {
+      state.services = previousServices;
       renderServices();
-      refreshAppointmentOptions();
+      return;
+    }
 
-      notify("Serviço apagado.");
-    });
+    renderServices();
+    refreshAppointmentOptions();
+
+    notify("Serviço apagado com sucesso.");
   });
-}
+});
 
 /* =========================================
    24. PROFISSIONAIS
@@ -2174,37 +2193,46 @@ function renderProfessionals() {
   `).join("");
 
   list.querySelectorAll("[data-delete-professional]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const id = button.dataset.deleteProfessional;
+  button.addEventListener("click", async () => {
+    const id = button.dataset.deleteProfessional;
 
-      const hasAppointments = state.appointments.some(
-        (appointment) => appointment.professionalId === id &&
-          !["Cancelado", "Não compareceu"].includes(appointment.status)
+    const hasAppointments = state.appointments.some(
+      (appointment) =>
+        appointment.professionalId === id &&
+        !["Cancelado", "Não compareceu"].includes(appointment.status)
+    );
+
+    if (hasAppointments) {
+      notify(
+        "Este profissional tem marcações associadas. Não pode ser apagado.",
+        "error"
       );
+      return;
+    }
 
-      if (hasAppointments) {
-        notify(
-          "Este profissional tem marcações associadas. Não pode ser apagado.",
-          "error"
-        );
-        return;
-      }
+    if (!confirm("Apagar este profissional?")) return;
 
-      if (!confirm("Apagar este profissional?")) return;
+    const previousProfessionals = [...state.professionals];
 
-      state.professionals = state.professionals.filter(
-        (person) => person.id !== id
-      );
+    state.professionals = state.professionals.filter(
+      (person) => person.id !== id
+    );
 
-      saveData();
+    const saved = await saveData();
+
+    if (!saved) {
+      state.professionals = previousProfessionals;
       renderProfessionals();
-      refreshAppointmentOptions();
-      renderCalendar();
+      return;
+    }
 
-      notify("Profissional apagado.");
-    });
+    renderProfessionals();
+    refreshAppointmentOptions();
+    renderCalendar();
+
+    notify("Profissional apagado com sucesso.");
   });
-}
+});
 
 /* =========================================
    25. INICIALIZAÇÃO ÚNICA
