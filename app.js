@@ -1579,8 +1579,9 @@ function validateAppointment(appointment, currentId = null) {
    20. APAGAR MARCAÇÃO
 ========================================= */
 
+
 function setupDeleteAppointment() {
-  $("deleteAppointmentBtn")?.addEventListener("click", () => {
+  $("deleteAppointmentBtn")?.addEventListener("click", async () => {
     const id = $("appointmentId")?.value;
 
     if (!id) return;
@@ -1589,17 +1590,27 @@ function setupDeleteAppointment() {
       return;
     }
 
+    const previousAppointments = [...state.appointments];
+
     state.appointments = state.appointments.filter(
       (appointment) => appointment.id !== id
     );
 
-    saveData();
+    const saved = await saveData();
+
+    if (!saved) {
+      state.appointments = previousAppointments;
+      renderCalendar();
+      return;
+    }
+
     renderCalendar();
     closeAppointmentDialog();
 
-    notify("Marcação apagada.");
+    notify("Marcação apagada com sucesso.");
   });
 }
+
 
 /* =========================================
    21. WHATSAPP
