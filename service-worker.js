@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebs-beauty-v1";
+const CACHE_NAME = "ebs-beauty-v2";
 
 const FILES_TO_CACHE = [
   "./",
