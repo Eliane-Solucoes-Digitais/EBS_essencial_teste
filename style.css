@@ -811,6 +811,12 @@ a {
 
 .toast.error {
   background: var(--danger);
+  color: #FFFFFF !important;
+  font-size: 14px;
+  line-height: 1.5;
+  height: auto;
+  min-height: 0;
+  display: block;
 }
 
 .toast.success {
