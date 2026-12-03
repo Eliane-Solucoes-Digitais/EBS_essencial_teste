@@ -108,7 +108,13 @@ function notify(message, type = "success") {
   toast.className = `toast ${type}`;
   toast.textContent = message;
 
+  const openDialog = document.querySelector("dialog[open]");
+
+if (openDialog) {
+  openDialog.appendChild(toast);
+} else {
   document.body.appendChild(toast);
+}
 
   setTimeout(() => {
     toast.remove();
