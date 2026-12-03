@@ -1710,6 +1710,7 @@ function setupAppointmentForm() {
    19. VALIDAÇÃO DE HORÁRIOS
 ========================================= */
 
+
 function validateAppointment(appointment, currentId = null) {
   const professional = state.professionals.find(
     (person) => person.id === appointment.professionalId
@@ -1726,18 +1727,25 @@ function validateAppointment(appointment, currentId = null) {
   const workingStart = timeToMinutes(professional.start || "08:00");
   const workingEnd = timeToMinutes(professional.end || "17:00");
 
+  // Verifica se está dentro do horário de trabalho.
   if (start < workingStart || end > workingEnd) {
     notify(
-      `O horário deve respeitar o horário de trabalho: ${professional.start || "08:00"}–${professional.end || "17:00"}.`,
+      `Conflito de horário: ${professional.name} trabalha entre ${professional.start || "08:00"} e ${professional.end || "17:00"}.`,
       "error"
     );
-
     return false;
   }
 
-  const hasConflict = state.appointments.some((existing) => {
+  const buffer = Number(state.bufferMinutes || 0);
+
+  // Procura uma marcação que entre em conflito.
+  const conflict = state.appointments.find((existing) => {
     if (existing.id === currentId) return false;
-    if (existing.professionalId !== appointment.professionalId) return false;
+
+    if (existing.professionalId !== appointment.professionalId) {
+      return false;
+    }
+
     if (existing.date !== appointment.date) return false;
 
     if (["Cancelado", "Não compareceu"].includes(existing.status)) {
@@ -1745,20 +1753,38 @@ function validateAppointment(appointment, currentId = null) {
     }
 
     const existingStart = timeToMinutes(existing.time);
-    const existingEnd = existingStart + Number(existing.duration || 30);
-    const buffer = Number(state.bufferMinutes || 0);
+    const existingEnd =
+      existingStart + Number(existing.duration || 30);
 
     return (
       start < existingEnd + buffer &&
-      end + buffer > existingStart
+      end > existingStart - buffer
     );
   });
 
-  if (hasConflict) {
-    notify(
-      "Este profissional já tem uma marcação nesse horário ou no intervalo de segurança.",
-      "error"
-    );
+  if (conflict) {
+    const existingStart = timeToMinutes(conflict.time);
+    const existingEnd =
+      existingStart + Number(conflict.duration || 30);
+
+    const directOverlap =
+      start < existingEnd && end > existingStart;
+
+    const clientName = getClientName(conflict.clientId);
+    const serviceName = getServiceName(conflict.serviceId);
+    const date = formatDate(parseDate(conflict.date));
+
+    if (directOverlap) {
+      notify(
+        `CONFLITO DE HORÁRIO: ${professional.name} já tem uma marcação com ${clientName}, das ${conflict.time} às ${minutesToTime(existingEnd)} (${serviceName}), em ${date}.`,
+        "error"
+      );
+    } else {
+      notify(
+        `INTERVALO DE SEGURANÇA: existe uma marcação de ${clientName} às ${conflict.time}. É necessário respeitar o intervalo de ${buffer} minutos.`,
+        "error"
+      );
+    }
 
     return false;
   }
