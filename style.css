@@ -2353,3 +2353,53 @@ button:focus-visible {
   flex-shrink: 0;
 }
 
+/* EBS — ALINHAMENTO DAS LISTAS DE SERVIÇOS E PROFISSIONAIS */
+
+#servicesList,
+#professionalsList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 10px;
+}
+
+#servicesList .list-item,
+#professionalsList .list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+#servicesList .list-item > div:first-child,
+#professionalsList .list-item > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+#servicesList .list-item-actions,
+#professionalsList .list-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  #servicesList .list-item,
+  #professionalsList .list-item {
+    flex-wrap: wrap;
+  }
+
+  #servicesList .list-item-actions,
+  #professionalsList .list-item-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
