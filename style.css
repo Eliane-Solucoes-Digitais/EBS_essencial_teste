@@ -2408,4 +2408,15 @@ button:focus-visible {
     justify-content: flex-end;
   }
 }
-
+/* EBS — NOTIFICAÇÃO VISÍVEL NO IPHONE */
+@media (max-width: 680px) {
+  dialog#appointmentDialog .toast {
+    position: fixed;
+    bottom: 180px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    z-index: 10001;
+  }
+}
