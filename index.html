@@ -392,6 +392,50 @@
   </form>
 </dialog>
 
+<!-- JANELA ÚNICA DE EDIÇÃO -->
+<dialog id="editItemDialog" class="modal">
+
+  <form id="editItemForm">
+
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">EBS BEAUTY ESSENCIAL</p>
+        <h2 id="editItemTitle">Editar registo</h2>
+      </div>
+
+      <button
+        type="button"
+        id="closeEditItemDialog"
+        class="icon-button"
+        aria-label="Fechar">
+        ×
+      </button>
+    </div>
+
+    <input id="editItemId" type="hidden">
+    <input id="editItemType" type="hidden">
+
+    <div id="editItemFields" class="form-grid"></div>
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        id="cancelEditItem"
+        class="button secondary">
+        Cancelar
+      </button>
+
+      <button
+        type="submit"
+        class="button primary">
+        Guardar alterações
+      </button>
+    </div>
+
+  </form>
+</dialog>
+
+  
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script type="module" src="app.js"></script>
