@@ -1393,6 +1393,7 @@ function setupDialogButtons() {
    17. FORMULÁRIOS
 ========================================= */
 
+
 function setupForms() {
   setupAppointmentForm();
   setupClientForm();
@@ -1400,7 +1401,372 @@ function setupForms() {
   setupProfessionalForm();
   setupDeleteAppointment();
   setupWhatsAppButton();
+  setupEditItemDialog();
 }
+
+function openEditItemDialog(type, item) {
+  const dialog = $("editItemDialog");
+  const fields = $("editItemFields");
+  const title = $("editItemTitle");
+
+  if (!dialog || !fields || !title) return;
+
+  const configurations = {
+    client: {
+      title: "Editar cliente",
+      fields: [
+        { key: "name", label: "Nome do cliente", type: "text", required: true },
+        { key: "phone", label: "Telefone / WhatsApp", type: "tel" },
+        { key: "email", label: "E-mail", type: "email" }
+      ]
+    },
+    service: {
+      title: "Editar serviço",
+      fields: [
+        { key: "name", label: "Nome do serviço", type: "text", required: true },
+        { key: "duration", label: "Duração (minutos)", type: "number", min: 5, max: 600, required: true },
+        { key: "price", label: "Preço (€)", type: "number", min: 0, step: "0.01" }
+      ]
+    },
+    professional: {
+      title: "Editar profissional",
+      fields: [
+        { key: "name", label: "Nome do profissional", type: "text", required: true },
+        { key: "start", label: "Início do horário", type: "time", required: true },
+        { key: "end", label: "Fim do horário", type: "time", required: true },
+        {
+          key: "active",
+          label: "Estado",
+          type: "select",
+          options: [
+            { value: "true", label: "Ativo" },
+            { value: "false", label: "Inativo" }
+          ]
+        }
+      ]
+    }
+  };
+
+  const config = configurations[type];
+  if (!config) return;
+
+  title.textContent = config.title;
+  $("editItemId").value = item.id;
+  $("editItemType").value = type;
+
+  fields.innerHTML = config.fields.map((field) => {
+    const value = item[field.key] ?? "";
+
+    if (field.type === "select") {
+      return `
+        <label>
+          ${field.label}
+          <select data-edit-field="${field.key}">
+            ${field.options.map((option) => `
+              <option value="${option.value}"
+                ${String(value) === option.value ? "selected" : ""}>
+                ${option.label}
+              </option>
+            `).join("")}
+          </select>
+        </label>
+      `;
+    }
+
+    return `
+      <label>
+        ${field.label}
+        <input
+          type="${field.type}"
+          data-edit-field="${field.key}"
+          value="${escapeHTML(String(value))}"
+          ${field.required ? "required" : ""}
+          ${field.min !== undefined ? `min="${field.min}"` : ""}
+          ${field.max !== undefined ? `max="${field.max}"` : ""}
+          ${field.step !== undefined ? `step="${field.step}"` : ""}
+        >
+      </label>
+    `;
+  }).join("");
+
+  if (!dialog.open) dialog.showModal();
+}
+
+function setupEditItemDialog() {
+  const dialog = $("editItemDialog");
+  const form = $("editItemForm");
+
+  if (!dialog || !form) return;
+
+  $("closeEditItemDialog")?.addEventListener("click", () => {
+    dialog.close();
+  });
+
+  $("cancelEditItem")?.addEventListener("click", () => {
+    dialog.close();
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const id = $("editItemId").value;
+    const type = $("editItemType").value;
+
+    const collections = {
+      client: state.clients,
+      service: state.services,
+      professional: state.professionals
+    };
+
+    const renderers = {
+      client: renderClients,
+      service: renderServices,
+      professional: renderProfessionals
+    };
+
+    const item = collections[type]?.find((entry) => entry.id === id);
+
+    if (!item) {
+      notify("Não foi possível localizar o registo.", "error");
+      return;
+    }
+
+    const previous = { ...item };
+
+    const fields = form.querySelectorAll("[data-edit-field]");
+
+    fields.forEach((field) => {
+      const key = field.dataset.editField;
+
+      if (key === "duration" || key === "price") {
+        item[key] = Number(field.value || 0);
+      } else if (key === "active") {
+        item[key] = field.value === "true";
+      } else {
+        item[key] = field.value.trim();
+      }
+    });
+
+    if (!item.name) {
+      Object.assign(item, previous);
+      notify("O nome é obrigatório.", "error");
+      return;
+    }
+
+    if (type === "service" &&
+        (item.duration < 5 || item.duration > 600 || item.price < 0)) {
+      Object.assign(item, previous);
+      notify("Verifique a duração e o preço do serviço.", "error");
+      return;
+    }
+
+    if (type === "professional" &&
+        timeToMinutes(item.start) >= timeToMinutes(item.end)) {
+      Object.assign(item, previous);
+      notify("O fim do horário deve ser posterior ao início.", "error");
+      return;
+    }
+
+    const saved = await saveData();
+
+    if (!saved) {
+      Object.assign(item, previous);
+      renderers[type]();
+      return;
+    }
+
+    renderers[type]();
+
+    if (type === "client" || type === "service" || type === "professional") {
+      refreshAppointmentOptions();
+    }
+
+    if (type === "professional") {
+      renderCalendar();
+    }
+
+    dialog.close();
+    notify("Alterações guardadas com sucesso.");
+  });
+}
+
+
+function openEditItemDialog(type, item) {
+  const dialog = $("editItemDialog");
+  const fields = $("editItemFields");
+  const title = $("editItemTitle");
+
+  if (!dialog || !fields || !title) return;
+
+  const configurations = {
+    client: {
+      title: "Editar cliente",
+      fields: [
+        { key: "name", label: "Nome do cliente", type: "text", required: true },
+        { key: "phone", label: "Telefone / WhatsApp", type: "tel" },
+        { key: "email", label: "E-mail", type: "email" }
+      ]
+    },
+    service: {
+      title: "Editar serviço",
+      fields: [
+        { key: "name", label: "Nome do serviço", type: "text", required: true },
+        { key: "duration", label: "Duração (minutos)", type: "number", min: 5, max: 600, required: true },
+        { key: "price", label: "Preço (€)", type: "number", min: 0, step: "0.01" }
+      ]
+    },
+    professional: {
+      title: "Editar profissional",
+      fields: [
+        { key: "name", label: "Nome do profissional", type: "text", required: true },
+        { key: "start", label: "Início do horário", type: "time", required: true },
+        { key: "end", label: "Fim do horário", type: "time", required: true },
+        {
+          key: "active",
+          label: "Estado",
+          type: "select",
+          options: [
+            { value: "true", label: "Ativo" },
+            { value: "false", label: "Inativo" }
+          ]
+        }
+      ]
+    }
+  };
+
+  const config = configurations[type];
+  if (!config) return;
+
+  title.textContent = config.title;
+  $("editItemId").value = item.id;
+  $("editItemType").value = type;
+
+  fields.innerHTML = config.fields.map((field) => {
+    const value = item[field.key] ?? "";
+
+    if (field.type === "select") {
+      return `
+        <label>
+          ${field.label}
+          <select data-edit-field="${field.key}">
+            ${field.options.map((option) => `
+              <option value="${option.value}"
+                ${String(value) === option.value ? "selected" : ""}>
+                ${option.label}
+              </option>
+            `).join("")}
+          </select>
+        </label>
+      `;
+    }
+
+    return `
+      <label>
+        ${field.label}
+        <input
+          type="${field.type}"
+          data-edit-field="${field.key}"
+          value="${escapeHTML(String(value))}"
+          ${field.required ? "required" : ""}
+          ${field.min !== undefined ? `min="${field.min}"` : ""}
+          ${field.max !== undefined ? `max="${field.max}"` : ""}
+          ${field.step !== undefined ? `step="${field.step}"` : ""}
+        >
+      </label>
+    `;
+  }).join("");
+
+  if (!dialog.open) dialog.showModal();
+}
+
+function setupEditItemDialog() {
+  const dialog = $("editItemDialog");
+  const form = $("editItemForm");
+
+  if (!dialog || !form) return;
+
+  $("closeEditItemDialog")?.addEventListener("click", () => dialog.close());
+  $("cancelEditItem")?.addEventListener("click", () => dialog.close());
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const id = $("editItemId").value;
+    const type = $("editItemType").value;
+
+    const collections = {
+      client: state.clients,
+      service: state.services,
+      professional: state.professionals
+    };
+
+    const renderers = {
+      client: renderClients,
+      service: renderServices,
+      professional: renderProfessionals
+    };
+
+    const item = collections[type]?.find((entry) => entry.id === id);
+
+    if (!item) {
+      notify("Não foi possível localizar o registo.", "error");
+      return;
+    }
+
+    const previous = { ...item };
+
+    form.querySelectorAll("[data-edit-field]").forEach((field) => {
+      const key = field.dataset.editField;
+
+      if (key === "duration" || key === "price") {
+        item[key] = Number(field.value || 0);
+      } else if (key === "active") {
+        item[key] = field.value === "true";
+      } else {
+        item[key] = field.value.trim();
+      }
+    });
+
+    if (!item.name) {
+      Object.assign(item, previous);
+      notify("O nome é obrigatório.", "error");
+      return;
+    }
+
+    if (type === "service" &&
+        (item.duration < 5 || item.duration > 600 || item.price < 0)) {
+      Object.assign(item, previous);
+      notify("Verifique a duração e o preço do serviço.", "error");
+      return;
+    }
+
+    if (type === "professional" &&
+        timeToMinutes(item.start) >= timeToMinutes(item.end)) {
+      Object.assign(item, previous);
+      notify("O fim do horário deve ser posterior ao início.", "error");
+      return;
+    }
+
+    const saved = await saveData();
+
+    if (!saved) {
+      Object.assign(item, previous);
+      renderers[type]();
+      return;
+    }
+
+    renderers[type]();
+    refreshAppointmentOptions();
+
+    if (type === "professional") {
+      renderCalendar();
+    }
+
+    dialog.close();
+    notify("Alterações guardadas com sucesso.");
+  });
+}
+
 
 /* =========================================
    18. GUARDAR MARCAÇÕES
@@ -1891,47 +2257,19 @@ function renderClients() {
       </div>
     `).join("");
 
-  list.querySelectorAll("[data-edit-client]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const id = button.dataset.editClient;
-      const client = state.clients.find((item) => item.id === id);
+ list.querySelectorAll("[data-edit-client]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const id = button.dataset.editClient;
 
-      if (!client) return;
+    const client = state.clients.find(
+      (item) => item.id === id
+    );
 
-      const previous = { ...client };
+    if (!client) return;
 
-      const name = prompt("Nome do cliente:", client.name || "");
-      if (name === null) return;
-
-      const phone = prompt("Telefone / WhatsApp:", client.phone || "");
-      if (phone === null) return;
-
-      const email = prompt("E-mail:", client.email || "");
-      if (email === null) return;
-
-      if (!name.trim()) {
-        notify("O nome do cliente é obrigatório.", "error");
-        return;
-      }
-
-      client.name = name.trim();
-      client.phone = phone.trim();
-      client.email = email.trim();
-
-      const saved = await saveData();
-
-      if (!saved) {
-        Object.assign(client, previous);
-        renderClients();
-        return;
-      }
-
-      renderClients();
-      refreshAppointmentOptions();
-
-      notify("Cliente atualizado com sucesso.");
-    });
+    openEditItemDialog("client", client);
   });
+});
 
   list.querySelectorAll("[data-delete-client]").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -2122,13 +2460,35 @@ function renderServices() {
       </div>
 
       <button type="button"
-        class="btn btn-small btn-danger"
-        data-delete-service="${escapeHTML(service.id)}">
-        Apagar
-      </button>
+  class="btn btn-small"
+  data-edit-service="${escapeHTML(service.id)}">
+  Editar
+</button>
+
+<button type="button"
+  class="btn btn-small btn-danger"
+  data-delete-service="${escapeHTML(service.id)}">
+  Apagar
+</button>
     </div>
   `).join("");
 
+list.querySelectorAll("[data-edit-service]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const id = button.dataset.editService;
+
+    const service = state.services.find(
+      (item) => item.id === id
+    );
+
+    if (!service) return;
+
+    openEditItemDialog("service", service);
+  });
+});
+
+
+   
  list.querySelectorAll("[data-delete-service]").forEach((button) => {
   button.addEventListener("click", async () => {
     const id = button.dataset.deleteService;
@@ -2255,6 +2615,21 @@ function renderProfessionals() {
     </div>
   `).join("");
 
+   list.querySelectorAll("[data-edit-professional]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const id = button.dataset.editProfessional;
+
+    const professional = state.professionals.find(
+      (item) => item.id === id
+    );
+
+    if (!professional) return;
+
+    openEditItemDialog("professional", professional);
+  });
+});
+
+   
   list.querySelectorAll("[data-delete-professional]").forEach((button) => {
   button.addEventListener("click", async () => {
     const id = button.dataset.deleteProfessional;
