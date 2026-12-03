@@ -2448,6 +2448,7 @@ function renderProfessionals() {
           Apagar
         </button>
       </div>
+        </div>
   `).join("");
 
    list.querySelectorAll("[data-edit-professional]").forEach((button) => {
