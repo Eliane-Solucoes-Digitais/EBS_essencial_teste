@@ -2343,3 +2343,13 @@ button:focus-visible {
 }
 
 
+/* Alinhamento dos botões Editar e Apagar */
+.list-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
