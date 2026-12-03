@@ -2285,18 +2285,19 @@ function renderServices() {
         </small>
       </div>
 
-      <button type="button"
-  class="btn btn-small"
-  data-edit-service="${escapeHTML(service.id)}">
-  Editar
-</button>
+      <div class="list-item-actions">
+        <button type="button"
+          class="btn btn-small"
+          data-edit-service="${escapeHTML(service.id)}">
+          Editar
+        </button>
 
-<button type="button"
-  class="btn btn-small btn-danger"
-  data-delete-service="${escapeHTML(service.id)}">
-  Apagar
-</button>
-    </div>
+        <button type="button"
+          class="btn btn-small btn-danger"
+          data-delete-service="${escapeHTML(service.id)}">
+          Apagar
+        </button>
+      </div>
   `).join("");
 
 list.querySelectorAll("[data-edit-service]").forEach((button) => {
