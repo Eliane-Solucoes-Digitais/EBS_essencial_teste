@@ -2434,12 +2434,19 @@ function renderProfessionals() {
         </small>
       </div>
 
-      <button type="button"
-        class="btn btn-small btn-danger"
-        data-delete-professional="${escapeHTML(person.id)}">
-        Apagar
-      </button>
-    </div>
+           <div class="list-item-actions">
+        <button type="button"
+          class="btn btn-small"
+          data-edit-professional="${escapeHTML(person.id)}">
+          Editar
+        </button>
+
+        <button type="button"
+          class="btn btn-small btn-danger"
+          data-delete-professional="${escapeHTML(person.id)}">
+          Apagar
+        </button>
+      </div>
   `).join("");
 
    list.querySelectorAll("[data-edit-professional]").forEach((button) => {
