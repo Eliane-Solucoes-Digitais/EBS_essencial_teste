@@ -2298,6 +2298,7 @@ function renderServices() {
           Apagar
         </button>
       </div>
+       </div>
   `).join("");
 
 list.querySelectorAll("[data-edit-service]").forEach((button) => {
