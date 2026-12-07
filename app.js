@@ -324,18 +324,17 @@ async function loadData() {
 
   let licenseSnap = await getDoc(licenseRef);
 
-  // A licença de 7 dias é criada apenas uma vez.
-  if (!licenseSnap.exists()) {
-    await setDoc(licenseRef, {
-      ownerUid: state.user.uid,
-      status: "trial",
-      paymentStatus: "pending",
-      trialStartedAt: serverTimestamp()
-    });
+// A licença fica preparada e aguarda o primeiro login da cliente.
+if (!licenseSnap.exists()) {
+  await setDoc(licenseRef, {
+    ownerUid: state.user.uid,
+    status: "trial",
+    paymentStatus: "pending",
+    trialStartedAt: null
+  });
 
-    licenseSnap = await getDoc(licenseRef);
-  }
-
+  licenseSnap = await getDoc(licenseRef);
+}
   if (!licenseSnap.exists()) {
     throw new Error("Não foi possível verificar a licença.");
   }
