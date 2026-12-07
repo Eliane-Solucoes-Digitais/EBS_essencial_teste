@@ -25,6 +25,7 @@ import {
   getFirestore,
   doc,
   getDoc,
+  updateDoc,
   setDoc,
   collection,
   getDocs,
@@ -339,27 +340,7 @@ if (!licenseSnap.exists()) {
     throw new Error("Não foi possível verificar a licença.");
   }
 
-  const license = licenseSnap.data();
-
-  const paidLicense =
-    license.status === "active" &&
-    license.paymentStatus === "paid";
-
-  const trialStart = license.trialStartedAt?.toDate?.();
-
-  const validTrial =
-    license.status === "trial" &&
-    license.paymentStatus === "pending" &&
-    license.ownerUid === state.user.uid &&
-    trialStart instanceof Date &&
-    Date.now() < trialStart.getTime() + (7 * 24 * 60 * 60 * 1000);
-
-  if (!paidLicense && !validTrial) {
-    throw new Error(
-      "O período experimental terminou ou a licença não está ativa. Contacte a administração."
-    );
-  }
-
+ 
   state.salon = {
     ...state.salon,
     ...salonData,
