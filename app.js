@@ -488,7 +488,8 @@ onAuthStateChanged(auth, async (user) => {
       notify("Sessão iniciada com sucesso.");
     } catch (error) {
       console.error("Erro ao carregar dados do Firestore:", error);
-
+      console.error("DETALHES DO ERRO:", error.code, error.message);
+       
       state.user = null;
       await signOut(auth);
 
