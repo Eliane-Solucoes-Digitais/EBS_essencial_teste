@@ -350,7 +350,40 @@ async function saveData() {
     return false;
   }
 
+  if (!sessionActive) {
+    showError(null, "A sua sessão não está ativa. Inicie sessão novamente.");
+    return false;
+  }
+
   try {
+    const sessionRef = doc(
+      db,
+      "saloes",
+      state.salonId,
+      "sessoes",
+      "ativa"
+    );
+
+    const sessionSnap = await getDoc(sessionRef);
+
+    if (
+      !sessionSnap.exists() ||
+      sessionSnap.data().sessionId !== sessionId ||
+      sessionSnap.data().expiresAt?.toMillis?.() <= Date.now()
+    ) {
+      sessionActive = false;
+      clearInterval(sessionHeartbeat);
+      sessionHeartbeat = null;
+
+      await signOut(auth);
+
+      showError(
+        null,
+        "A sua sessão foi encerrada porque o acesso foi iniciado noutro dispositivo."
+      );
+
+      return false;
+    }
     const salonRef = doc(db, "saloes", state.salonId);
 
     await setDoc(salonRef, {
