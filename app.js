@@ -841,7 +841,7 @@ function applySalonSettings() {
   }
 }
 
-$("saveSettingsBtn")?.addEventListener("click", () => {
+$("saveSettingsBtn")?.addEventListener("click", async () => {
   const name = $("settingSalonName")?.value.trim();
   const buffer = Number($("bufferMinutes")?.value || 0);
 
@@ -855,13 +855,23 @@ $("saveSettingsBtn")?.addEventListener("click", () => {
     return;
   }
 
+  const previousName = state.salon.name;
+  const previousBuffer = state.bufferMinutes;
+
   state.salon.name = name;
   state.bufferMinutes = buffer;
 
-  saveData();
-  applySalonSettings();
+  const saved = await saveData();
 
-  notify("Configurações guardadas.");
+  if (!saved) {
+    state.salon.name = previousName;
+    state.bufferMinutes = previousBuffer;
+    applySalonSettings();
+    return;
+  }
+
+  applySalonSettings();
+  notify("Configurações guardadas com sucesso.");
 });
 
 /* =========================================
