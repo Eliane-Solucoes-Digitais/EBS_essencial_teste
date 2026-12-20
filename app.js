@@ -33,7 +33,6 @@ import {
   writeBatch
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-
 const firebaseConfig = {
   apiKey: "AIzaSyBg5gMODOjb0uTlBXu_sZ-V2X-xLLQfo3s",
   authDomain: "ebs-beauty-essencial-dev.firebaseapp.com",
@@ -282,18 +281,18 @@ async function saveData() {
   }
 }
 
+
 async function loadData() {
   if (!state.user) {
     throw new Error("É necessário iniciar sessão.");
   }
 
-  // Cada estética terá um identificador próprio.
+  // Cada salão utiliza o UID do seu proprietário.
   state.salonId = state.user.uid;
 
   const salonRef = doc(db, "saloes", state.salonId);
   let salonSnap = await getDoc(salonRef);
 
-  // Cria o espaço da estética apenas no primeiro acesso.
   if (!salonSnap.exists()) {
     await setDoc(salonRef, {
       name: "EBS Beauty Essencial",
@@ -305,7 +304,7 @@ async function loadData() {
   }
 
   if (!salonSnap.exists()) {
-    throw new Error("Não foi possível criar o espaço da estética.");
+    throw new Error("Não foi possível localizar o salão.");
   }
 
   const salonData = salonSnap.data();
@@ -314,74 +313,69 @@ async function loadData() {
     throw new Error("Este utilizador não tem acesso a este salão.");
   }
 
-  // Verifica se já existe uma licença.
+  // Verificar licença
   const licenseRef = doc(
-    db,
-    "saloes",
-    state.salonId,
-    "licencas",
-    "estado"
+    db, "saloes", state.salonId, "licencas", "estado"
   );
 
   let licenseSnap = await getDoc(licenseRef);
 
-// A licença fica preparada e inicia o teste no primeiro acesso.
-if (!licenseSnap.exists()) {
-  await setDoc(licenseRef, {
-    ownerUid: state.user.uid,
-    status: "trial",
-    paymentStatus: "pending",
-    trialStartedAt: null
-  });
-
-  licenseSnap = await getDoc(licenseRef);
-}
-
-if (!licenseSnap.exists()) {
-  throw new Error("Não foi possível criar ou localizar a licença.");
-}
-
-const licenseData = licenseSnap.data();
-
-if (
-  licenseData.status === "trial" &&
-  licenseData.paymentStatus === "pending" &&
-  licenseData.trialStartedAt === null
-) {
-  await updateDoc(licenseRef, {
-    trialStartedAt: serverTimestamp()
-  });
-
-  licenseSnap = await getDoc(licenseRef);
-}
   if (!licenseSnap.exists()) {
-    throw new Error("Não foi possível verificar a licença.");
+    await setDoc(licenseRef, {
+      ownerUid: state.user.uid,
+      status: "trial",
+      paymentStatus: "pending",
+      trialStartedAt: null
+    });
+
+    licenseSnap = await getDoc(licenseRef);
   }
 
-   
-const license = licenseSnap.data();
+  if (!licenseSnap.exists()) {
+    throw new Error("Não foi possível localizar a licença.");
+  }
 
-const paidLicense =
-  license.status === "active" &&
-  license.paymentStatus === "paid";
+  let license = licenseSnap.data();
 
-const trialStart = license.trialStartedAt?.toDate?.();
+  if (license.ownerUid !== state.user.uid) {
+    throw new Error("A licença não pertence a este salão.");
+  }
 
-const validTrial =
-  license.status === "trial" &&
-  license.paymentStatus === "pending" &&
-  license.ownerUid === state.user.uid &&
-  trialStart instanceof Date &&
-  Date.now() < trialStart.getTime() + (7 * 24 * 60 * 60 * 1000);
+  // Iniciar os sete dias apenas no primeiro acesso.
+  if (
+    license.status === "trial" &&
+    license.paymentStatus === "pending" &&
+    license.trialStartedAt == null
+  ) {
+    await updateDoc(licenseRef, {
+      trialStartedAt: serverTimestamp()
+    });
 
-if (!paidLicense && !validTrial) {
-  throw new Error(
-    "O período experimental terminou ou a licença não está ativa. Contacte a administração."
-  );
-}
+    licenseSnap = await getDoc(licenseRef);
+    license = licenseSnap.data();
+  }
 
-   
- 
+  const paidLicense =
+    license.status === "active" &&
+    license.paymentStatus === "paid";
+
+  const trialStart = license.trialStartedAt?.toDate?.();
+
+  const validTrial =
+    license.status === "trial" &&
+    license.paymentStatus === "pending" &&
+    trialStart instanceof Date &&
+    Date.now() < trialStart.getTime() +
+      (7 * 24 * 60 * 60 * 1000);
+
+  if (!paidLicense && !validTrial) {
+    throw new Error(
+      "O período experimental de 7 dias terminou. " +
+      "Contacte a administração para ativar a licença após o pagamento."
+    );
+  }
+
+  // Carregar dados do salão
   state.salon = {
     ...state.salon,
     ...salonData,
@@ -468,15 +462,13 @@ if (!paidLicense && !validTrial) {
     };
   });
 
-  console.log("EBS: dados carregados do Firestore.", {
+  console.log("EBS: dados carregados.", {
     salonId: state.salonId,
     licenseStatus: license.status,
-    clients: state.clients.length,
-    services: state.services.length,
-    professionals: state.professionals.length,
-    appointments: state.appointments.length
+    paymentStatus: license.paymentStatus
   });
 }
+
 
 
 
@@ -610,8 +602,9 @@ onAuthStateChanged(auth, async (user) => {
 
       if (errorMessage) {
         errorMessage.textContent =
-          "Não foi possível carregar os dados do salão. Verifique a configuração do Firebase.";
-      }
+  error?.message?.includes("período experimental")
+    ? error.message
+    : "Não foi possível carregar os dados do salão. Verifique a ligação e as permissões do Firebase.";
 
       hideLoading();
     }
