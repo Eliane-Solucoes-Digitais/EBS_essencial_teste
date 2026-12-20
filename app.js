@@ -572,6 +572,7 @@ document.addEventListener("click", async (event) => {
 });
 
 
+
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     state.user = user;
@@ -592,22 +593,31 @@ onAuthStateChanged(auth, async (user) => {
       renderAll();
 
       notify("Sessão iniciada com sucesso.");
+
     } catch (error) {
       console.error("Erro ao carregar dados do Firestore:", error);
       console.error("DETALHES DO ERRO:", error.code, error.message);
-      state.user = null;
-      await signOut(auth);
 
       const errorMessage = $("loginError");
 
       if (errorMessage) {
         errorMessage.textContent =
-  error?.message?.includes("período experimental")
-    ? error.message
-    : "Não foi possível carregar os dados do salão. Verifique a ligação e as permissões do Firebase.";
+          error?.message?.includes("período experimental")
+            ? error.message
+            : "Não foi possível carregar os dados do salão. Verifique a ligação e as permissões do Firebase.";
+      }
+
+      state.user = null;
+
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error("Erro ao terminar sessão:", signOutError);
+      }
 
       hideLoading();
     }
+
   } else {
     state.user = null;
 
@@ -622,6 +632,7 @@ onAuthStateChanged(auth, async (user) => {
     hideLoading();
   }
 });
+
 
 
 /* =========================================
