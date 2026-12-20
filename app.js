@@ -30,7 +30,9 @@ import {
   collection,
   getDocs,
   serverTimestamp,
-  writeBatch
+  writeBatch,
+  runTransaction,
+  deleteField
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -54,6 +56,16 @@ const db = getFirestore(firebaseApp);
 ========================================= */
 
 const DEMO_STORAGE_KEY = "ebs_beauty_essencial_demo_v1";
+
+const SESSION_DURATION = 2 * 60 * 1000;
+const SESSION_HEARTBEAT = 30 * 1000;
+
+const sessionId = crypto.randomUUID();
+
+let sessionHeartbeat = null;
+let sessionActive = false;
+let sessionRenewing = false;
+
 
 const state = {
   user: null,
@@ -198,6 +210,134 @@ function escapeHTML(value = "") {
 function createId() {
   return `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
+
+async function acquireSession() {
+  const sessionRef = doc(
+    db,
+    "saloes",
+    state.salonId,
+    "sessoes",
+    "ativa"
+  );
+
+  const now = Date.now();
+
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(sessionRef);
+
+    if (snapshot.exists()) {
+      const current = snapshot.data();
+
+      const expiration = current.expiresAt?.toMillis?.() || 0;
+
+      if (
+        expiration > now &&
+        current.sessionId !== sessionId
+      ) {
+        throw new Error(
+          "Este administrador já está conectado em outro dispositivo."
+        );
+      }
+    }
+
+    transaction.set(sessionRef, {
+      ownerUid: state.user.uid,
+      sessionId,
+      startedAt: serverTimestamp(),
+      lastSeenAt: serverTimestamp(),
+      expiresAt: new Date(now + SESSION_DURATION)
+    });
+  });
+
+  sessionActive = true;
+}
+
+
+
+async function renewSession() {
+  if (!sessionActive || sessionRenewing) return;
+
+  sessionRenewing = true;
+
+  try {
+    const sessionRef = doc(
+      db,
+      "saloes",
+      state.salonId,
+      "sessoes",
+      "ativa"
+    );
+
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(sessionRef);
+
+      if (
+        !snapshot.exists() ||
+        snapshot.data().sessionId !== sessionId
+      ) {
+        throw new Error("SESSION_LOST");
+      }
+
+      const now = Date.now();
+
+      transaction.update(sessionRef, {
+        lastSeenAt: new Date(),
+        expiresAt: new Date(now + SESSION_DURATION)
+      });
+    });
+ } catch (error) {
+    console.error("Erro ao renovar sessão:", error);
+
+    if (error.message === "SESSION_LOST") {
+      sessionActive = false;
+
+      clearInterval(sessionHeartbeat);
+      sessionHeartbeat = null;
+
+      alert(
+        "A sua sessão foi encerrada porque o acesso foi iniciado noutro dispositivo."
+      );
+
+      await signOut(auth);
+    }
+}
+  finally {
+    sessionRenewing = false;
+  }
+}
+
+async function releaseSession() {
+  clearInterval(sessionHeartbeat);
+  sessionHeartbeat = null;
+
+  if (!sessionActive || !state.salonId) return;
+
+  const sessionRef = doc(
+    db,
+    "saloes",
+    state.salonId,
+    "sessoes",
+    "ativa"
+  );
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(sessionRef);
+
+      if (
+        snapshot.exists() &&
+        snapshot.data().sessionId === sessionId
+      ) {
+        transaction.delete(sessionRef);
+      }
+    });
+  } finally {
+    sessionActive = false;
+  }
+}
+
+
+
 
 /* =========================================
    5. ARMAZENAMENTO LOCAL
@@ -375,6 +515,14 @@ async function loadData() {
     );
   }
 
+   // Iniciar controlo de sessão única
+  await acquireSession();
+
+  sessionHeartbeat = setInterval(
+    renewSession,
+    SESSION_HEARTBEAT
+  );
+   
   // Carregar dados do salão
   state.salon = {
     ...state.salon,
@@ -562,9 +710,13 @@ document.addEventListener("click", async (event) => {
 
   if (!logoutButton) return;
 
-  try {
-    await signOut(auth);
-    notify("Sessão terminada com sucesso.");
+try {
+ try {
+  await releaseSession();
+} finally {
+  await signOut(auth);
+}
+  notify("Sessão terminada com sucesso.");
   } catch (error) {
     console.error("Erro ao terminar sessão:", error);
     showError(error, "Não foi possível terminar a sessão.");
@@ -600,12 +752,13 @@ onAuthStateChanged(auth, async (user) => {
 
       const errorMessage = $("loginError");
 
-      if (errorMessage) {
-        errorMessage.textContent =
-          error?.message?.includes("período experimental")
-            ? error.message
-            : "Não foi possível carregar os dados do salão. Verifique a ligação e as permissões do Firebase.";
-      }
+     if (errorMessage) {
+  errorMessage.textContent =
+    error?.message?.includes("período experimental") ||
+    error?.message?.includes("outro dispositivo")
+      ? error.message
+      : "Não foi possível carregar os dados do salão. Verifique a ligação e as permissões do Firebase.";
+}
 
       state.user = null;
 
