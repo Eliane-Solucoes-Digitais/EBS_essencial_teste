@@ -944,7 +944,8 @@ function appointmentStatusClass(status) {
 }
 
 
-function appointmentButton(appointment, spanDuration = false) {
+
+function appointmentButton(appointment, spanDuration = false, offsetMinutes = 0) {
   const whatsappLabels = {
     not_sent: "WhatsApp: por enviar",
     pending: "WhatsApp: aguardando confirmação",
@@ -953,12 +954,15 @@ function appointmentButton(appointment, spanDuration = false) {
 
   const whatsappStatus = appointment.whatsappStatus || "not_sent";
   const duration = Number(appointment.duration || 30);
-  const height = Math.max(30, duration * (65 / 60) - 6);
+  const startTime = appointment.time || "00:00";
+  const endTime = minutesToTime(timeToMinutes(startTime) + duration);
 
+  const height = Math.max(30, duration * (65 / 60) - 6);
+  const top = 3 + offsetMinutes * (65 / 60);
   const isShort = duration <= 30;
 
   const spanStyle = spanDuration
-    ? `style="height:${height}px"`
+    ? `style="top:${top}px;height:${height}px"`
     : "";
 
   const spanClass = spanDuration
@@ -967,12 +971,12 @@ function appointmentButton(appointment, spanDuration = false) {
 
   return `
     <button type="button"
-      class="appointment-block${spanClass} status-${appointmentStatusClass(appointment.status)}"
+      class="appointment-block${spanClass}"
       ${spanStyle}
       data-edit-appointment="${escapeHTML(appointment.id)}">
 
       <strong>
-        ${escapeHTML(appointment.time || "")}
+        ${escapeHTML(startTime)} – ${escapeHTML(endTime)}
         · ${escapeHTML(getClientName(appointment.clientId))}
       </strong>
 
@@ -984,6 +988,7 @@ function appointmentButton(appointment, spanDuration = false) {
     </button>
   `;
 }
+
 function attachAppointmentClicks(container) {
   container.querySelectorAll("[data-edit-appointment]").forEach((button) => {
     button.addEventListener("click", (event) => {
@@ -1041,10 +1046,10 @@ function renderDayView(canvas) {
             </div>
 
             ${professionals.map((person) => {
-              const matching = appointments.filter((appointment) => {
-                return appointment.professionalId === person.id &&
-                  Math.floor(timeToMinutes(appointment.time) / 60) === hour;
-              });
+             const matching = appointments.filter((appointment) => {
+  return appointment.professionalId === person.id &&
+    Math.floor(timeToMinutes(appointment.time) / 60) === hour;
+});
 
               return `
                 <div class="slot-cell"
@@ -1052,7 +1057,13 @@ function renderDayView(canvas) {
                   data-slot-time="${String(hour).padStart(2, "0")}:00"
                   data-slot-professional="${escapeHTML(person.id)}">
 
-             ${matching.map((appointment) => appointmentButton(appointment, true)).join("")}
+             ${matching.map((appointment) =>
+  appointmentButton(
+    appointment,
+    true,
+    timeToMinutes(appointment.time) % 60
+  )
+).join("")}
                 </div>
               `;
             }).join("")}
