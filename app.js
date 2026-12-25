@@ -221,6 +221,35 @@ function createId() {
   return `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+async function registrarHistoricoAcesso(eventType) {
+  if (!state.user || !state.salonId || !sessionId) return;
+
+  const storageKey = `ebs_historico_${sessionId}_${eventType}`;
+
+  // Evita duplicar o mesmo evento ao atualizar a página.
+  if (sessionStorage.getItem(storageKey)) return;
+
+  try {
+    const eventoRef = doc(
+      collection(db, "saloes", state.salonId, "historico_acessos")
+    );
+
+    await setDoc(eventoRef, {
+      ownerUid: state.user.uid,
+      sessionId: sessionId,
+      eventType: eventType,
+      occurredAt: serverTimestamp()
+    });
+
+    sessionStorage.setItem(storageKey, "1");
+
+    console.log("Histórico registado:", eventType);
+
+  } catch (error) {
+    console.error("Erro ao registar histórico:", error);
+  }
+}
+
 async function acquireSession() {
   const sessionRef = doc(
     db,
