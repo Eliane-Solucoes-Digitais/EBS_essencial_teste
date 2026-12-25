@@ -800,10 +800,12 @@ document.addEventListener("click", async (event) => {
 
 try {
  try {
+  await registrarHistoricoAcesso("logout");
   await releaseSession();
 } finally {
   await signOut(auth);
 }
+   
   notify("Sessão terminada com sucesso.");
   } catch (error) {
     console.error("Erro ao terminar sessão:", error);
