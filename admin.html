@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#38232D">
+  <title>EBS | Central Administrativa</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f7f4f2;
+      color: #38232D;
+    }
+
+    header {
+      background: #38232D;
+      color: #D8B875;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header h1 { margin: 0; font-size: 24px; }
+    header p { margin: 7px 0 0; color: #eee; }
+
+    main {
+      width: min(950px, 92%);
+      margin: 35px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 3px 15px #0000000c;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #38232D;
+      color: white;
+      border: 0;
+      padding: 13px 20px;
+      border-radius: 7px;
+      cursor: pointer;
+      margin-top: 18px;
+    }
+
+    button:hover { background: #60404d; }
+
+    .hidden { display: none; }
+
+    .status {
+      margin-top: 15px;
+      color: #9b3445;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+    }
+
+    .metric {
+      background: #f8f2e9;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>EBS</h1>
+  <p>Central Administrativa | Eliane Beauty Systems</p>
+</header>
+
+<main>
+
+  <section class="card" id="loginCard">
+    <h2>Acesso administrativo</h2>
+    <p>Área exclusiva da administração EBS.</p>
+
+    <form id="adminLoginForm">
+      <label for="adminEmail">Email</label>
+      <input id="adminEmail" type="email"
+        autocomplete="username" required>
+
+      <label for="adminPassword">Palavra-passe</label>
+      <input id="adminPassword" type="password"
+        autocomplete="current-password" required>
+
+      <button type="submit">Entrar na administração</button>
+    </form>
+
+    <p class="status" id="loginMessage"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+
+    <div class="card">
+      <h2>Bem-vinda à Central EBS</h2>
+      <p>Gestão centralizada dos seus produtos e clientes.</p>
+
+      <div class="cards">
+        <div class="metric">
+          Clientes registados
+          <strong id="totalClients">—</strong>
+        </div>
+
+        <div class="metric">
+          Testes ativos
+          <strong id="activeTrials">—</strong>
+        </div>
+
+        <div class="metric">
+          Licenças pagas
+          <strong id="paidLicenses">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Meus sistemas</h2>
+      <p>EBS Beauty</p>
+      <p>EBS Beauty Essencial</p>
+      <p>EBS Auto</p>
+    </div>
+
+    <div class="card">
+      <h2>Clientes e salões</h2>
+      <p id="clientMessage">
+        Aguardando ligação ao Firestore.
+      </p>
+      <div id="clientList"></div>
+    </div>
+
+    <button id="logoutAdmin">Terminar sessão</button>
+
+  </section>
+
+</main>
+
+<footer>
+  Eliane | Soluções Digitais · EBS
+</footer>
+
+<script type="module" src="admin.js"></script>
+
+</body>
+</html>
