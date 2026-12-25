@@ -731,19 +731,34 @@ if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = $("loginEmail")?.value.trim();
+    const username = $("loginUsername")?.value.trim().toLowerCase();
     const password = $("loginPassword")?.value;
     const errorMessage = $("loginError");
 
     errorMessage.textContent = "";
 
+    if (!/^[a-z0-9._-]+$/.test(username)) {
+      errorMessage.textContent = "Nome de utilizador inválido.";
+      return;
+    }
+
+    const internalEmail = `${username}@ebsbeauty.app`;
+
     try {
       await setPersistence(auth, browserSessionPersistence);
-      await signInWithEmailAndPassword(auth, email, password);
+
+      await signInWithEmailAndPassword(
+        auth,
+        internalEmail,
+        password
+      );
+
       notify("Autenticação realizada com sucesso.");
+
     } catch (error) {
       console.error("Erro no login:", error);
-      errorMessage.textContent = "E-mail ou palavra-passe incorretos.";
+      errorMessage.textContent =
+        "Nome de utilizador ou palavra-passe incorretos.";
     }
   });
 }
