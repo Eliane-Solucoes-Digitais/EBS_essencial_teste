@@ -803,6 +803,8 @@ try {
   await registrarHistoricoAcesso("logout");
   await releaseSession();
 } finally {
+  sessionId = crypto.randomUUID();
+  sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId);
   await signOut(auth);
 }
    
