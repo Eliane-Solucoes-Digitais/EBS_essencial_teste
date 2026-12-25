@@ -589,7 +589,8 @@ async function loadData() {
 
    // Iniciar controlo de sessão única
   await acquireSession();
-
+  await registrarHistoricoAcesso("login");
+   
   sessionHeartbeat = setInterval(
     renewSession,
     SESSION_HEARTBEAT
