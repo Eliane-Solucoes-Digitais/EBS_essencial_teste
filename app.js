@@ -57,10 +57,20 @@ const db = getFirestore(firebaseApp);
 
 const DEMO_STORAGE_KEY = "ebs_beauty_essencial_demo_v1";
 
+
 const SESSION_DURATION = 2 * 60 * 1000;
 const SESSION_HEARTBEAT = 30 * 1000;
 
-const sessionId = crypto.randomUUID();
+// Mantém o mesmo identificador ao atualizar a página.
+const SESSION_STORAGE_KEY = "ebs_beauty_essencial_session_v1";
+
+let sessionId = sessionStorage.getItem(SESSION_STORAGE_KEY);
+
+if (!sessionId) {
+  sessionId = crypto.randomUUID();
+  sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId);
+}
+
 
 let sessionHeartbeat = null;
 let sessionActive = false;
